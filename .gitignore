@@ -1,0 +1,42 @@
+# dependências
+node_modules/
+
+# Expo
+.expo/
+dist/
+web-build/
+expo-env.d.ts
+
+# nativo gerado (prebuild)
+/android
+/ios
+
+# ambiente e segredos
+.env
+.env.*
+!.env.example
+
+# sistema e logs
+.DS_Store
+*.log
+npm-debug.log*
+
+# build
+*.apk
+*.aab
+*.ipa
+
+# ferramentas
+coverage/
+
+# template expo
+.kotlin/
+*.orig.*
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+.metro-health-check*
+*.tsbuildinfo
+

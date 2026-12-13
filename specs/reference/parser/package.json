@@ -1,0 +1,14 @@
+{
+  "name": "@slycalc/parser-reference",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Implementação de referência do parser de expressões da Slycalc",
+  "scripts": {
+    "test": "node --test --experimental-strip-types \"test/*.test.ts\"",
+    "demo": "node --experimental-strip-types src/demo.ts"
+  },
+  "dependencies": {
+    "decimal.js": "^10.4.3"
+  }
+}

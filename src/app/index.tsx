@@ -1,0 +1,146 @@
+import { Image, ImageBackground } from 'expo-image';
+import { useFocusEffect, useRouter } from 'expo-router';
+import { useCallback, useEffect, useState } from 'react';
+import { StyleSheet, View, useWindowDimensions } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { colors, createThemedStyles, withAlpha } from '@/theme/tokens';
+import { CalcControls } from '@/features/home/CalcControls';
+import { HexNodes } from '@/features/home/HexNodes';
+import { HomeFooter } from '@/features/home/HomeFooter';
+import { HomeHeader } from '@/features/home/HomeHeader';
+import { HomeScaleContext } from '@/features/home/HomeScale';
+import { Keypad } from '@/features/home/Keypad';
+import { LanguageSheet } from '@/features/home/LanguageSheet';
+import { ModernHome } from '@/features/home/ModernHome';
+import { PrismDisplay } from '@/features/home/PrismDisplay';
+import { useCalculator } from '@/features/home/useCalculator';
+import { useTranslation } from '@/i18n/useTranslation';
+import { useHistoryStore } from '@/features/home/historyStore';
+import { useTheme } from '@/theme/themeStore';
+
+const fundo = require('../../assets/images/fundo.jpg');
+const emblema = require('../../assets/images/emblema.webp');
+
+const BASE_W = 390;
+const BASE_H = 844;
+
+export default function HomeScreen() {
+  const router = useRouter();
+  const insets = useSafeAreaInsets();
+  const { width, height } = useWindowDimensions();
+  const [languageOpen, setLanguageOpen] = useState(false);
+  const [, setFocusTick] = useState(0);
+  const { decimalSeparator } = useTranslation();
+  const calc = useCalculator(decimalSeparator);
+  const loadHistory = useHistoryStore((state) => state.load);
+  const { theme, mode } = useTheme();
+  const modern = theme !== 'xen';
+
+  useEffect(() => {
+    void loadHistory();
+  }, [loadHistory]);
+
+  useFocusEffect(
+    useCallback(() => {
+      setFocusTick((tick) => tick + 1);
+    }, []),
+  );
+
+  const availableW = width;
+  const availableH = height - insets.top - insets.bottom;
+  const scale = Math.min(availableW / BASE_W, availableH / BASE_H);
+  const designW = BASE_W * scale;
+  const designH = BASE_H * scale;
+  const left = (availableW - designW) / 2;
+  const top = insets.top + (availableH - designH) / 2;
+
+  if (modern) {
+    return (
+      <View style={styles.root}>
+        <ModernHome
+          key={`${theme}-${mode}`}
+          expression={calc.displayExpression}
+          display={calc.display}
+          error={calc.error}
+          onKey={calc.press}
+          separator={decimalSeparator}
+          onLanguage={() => setLanguageOpen(true)}
+          onAllTools={() => router.push('/tools')}
+          onHistory={() => router.push('/history')}
+          onCalculator={() =>
+            router.push({ pathname: '/calculator', params: { expression: calc.expression } })
+          }
+          onHelp={() => router.push('/help')}
+          onSettings={() => router.push('/settings')}
+          onDonate={() => router.push('/donate')}
+          onSelectTool={(route) => router.push(route as never)}
+          topInset={insets.top}
+          bottomInset={insets.bottom}
+        />
+        <LanguageSheet visible={languageOpen} onClose={() => setLanguageOpen(false)} />
+      </View>
+    );
+  }
+
+  return (
+    <View style={styles.root}>
+      <ImageBackground source={fundo} style={StyleSheet.absoluteFill} contentFit="cover" />
+      <View
+        style={[
+          styles.scrim,
+          mode === 'light' && { backgroundColor: withAlpha(colors.bg, 0.94) },
+        ]}
+      />
+
+      <View style={{ position: 'absolute', left, top, width: designW, height: designH }}>
+        <HomeScaleContext.Provider key={`${theme}-${mode}`} value={scale}>
+          <Image
+            source={emblema}
+            contentFit="contain"
+            style={{
+              position: 'absolute',
+              top: 52 * scale,
+              left: (designW - 412 * scale) / 2,
+              width: 412 * scale,
+              height: 618 * scale,
+              opacity: mode === 'light' ? 0.16 : 1,
+            }}
+          />
+
+          <HexNodes />
+          <PrismDisplay
+            expression={calc.displayExpression}
+            value={calc.display}
+            error={calc.error}
+            onPress={() =>
+              router.push({ pathname: '/calculator', params: { expression: calc.expression } })
+            }
+          />
+          <CalcControls onKey={calc.press} />
+          <Keypad onKey={calc.press} separator={decimalSeparator} />
+
+          <HomeHeader onLanguage={() => setLanguageOpen(true)} />
+          <HomeFooter
+            onAllTools={() => router.push('/tools')}
+            onHistory={() => router.push('/history')}
+          />
+        </HomeScaleContext.Provider>
+      </View>
+
+      <LanguageSheet visible={languageOpen} onClose={() => setLanguageOpen(false)} />
+    </View>
+  );
+}
+
+const styles = createThemedStyles(() => StyleSheet.create({
+  root: { flex: 1, backgroundColor: colors.bg },
+  scrim: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: withAlpha(colors.bg, 0.72),
+  },
+}));
