@@ -743,6 +743,21 @@
   - O conteúdo original continua acessível no histórico do Git.
   - Nenhum arquivo de runtime ou caminho do app foi alterado.
 
+## D57 — Assinatura de release e preparação da Play Store
+
+- **Data:** 14/12/2026
+- **Contexto:** o build de release ainda usava a chave de debug; faltavam keystore, configuração de assinatura e checklist de publicação.
+- **Decisão:**
+  - Keystore PKCS12 criado em `~/.config/slycalc/release/slycalc-release.jks`, com credenciais em `keystore.env` (600) fora do repositório.
+  - Plugin `plugins/withReleaseSigning.js` injeta `signingConfigs.release` no `build.gradle` gerado e usa a chave de release apenas quando `SLYCALC_KEYSTORE_PATH` existe.
+  - Script `npm run android:release` (AAB) e `npm run android:release:apk` (APK) carregam as credenciais, avisam se `APP_VARIANT` não for `production` e rodam `android:prepare` antes do Gradle.
+  - `versionCode` passou a ser explícito no `app.json`.
+  - Checklist de ficha, Data Safety, anúncios e envio criado em `specs/14_publicacao_play.md`.
+- **Consequências:**
+  - O AAB de release pode ser assinado localmente sem expor segredos no Git.
+  - Backup do keystore e do `keystore.env` é obrigatório para futuras atualizações.
+  - Publicação na Play Store segue pendente de ficha, capturas e revisão final.
+
 ## Decisões técnicas tomadas por consequência (não entrevistadas)
 
 | ID | Decisão | Justificativa |

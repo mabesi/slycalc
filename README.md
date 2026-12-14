@@ -107,6 +107,8 @@ O script troca os diretórios `android/build` dos módulos por symlinks em `/tmp
 - `npm run android` — gera/instala o dev build Android
 - `npm run android:prepare` — corrige os caminhos do build para eCryptfs
 - `npm run android:build` — monta o APK debug arm64-v8a
+- `npm run android:release` — assina e gera o AAB de release
+- `npm run android:release:apk` — assina e gera o APK de release
 - `npm run typecheck` — roda `tsc --noEmit`
 - `npm run lint` — roda o lint do Expo
 - `npm run audit:contrast` — verifica contraste AA das 8 paletas de tema
@@ -119,7 +121,30 @@ npm run android:build
 
 O APK de desenvolvimento fica em `android/app/build/outputs/apk/debug/app-debug.apk`. O build local é o caminho suportado; não há pipeline EAS configurado.
 
-Para um build de produção, defina `APP_VARIANT=production` (ou `EAS_BUILD_PROFILE=production`) e os IDs reais do AdMob em `EXPO_PUBLIC_ADMOB_ANDROID_APP_ID`, `EXPO_PUBLIC_ADMOB_IOS_APP_ID` e `EXPO_PUBLIC_ADMOB_REWARDED_ID`. Sem isso, o build usa as unidades de teste. A assinatura de release ainda não está configurada.
+### Assinatura de release
+
+O keystore **não fica no repositório**. A configuração lê as credenciais de um arquivo local:
+
+- Keystore: `~/.config/slycalc/release/slycalc-release.jks`
+- Credenciais: `~/.config/slycalc/release/keystore.env` (permissão 600)
+- O plugin `plugins/withReleaseSigning.js` injeta a assinatura no `build.gradle` gerado.
+
+Faça backup dos dois arquivos: sem o keystore não é possível atualizar o app na Play Store.
+
+```bash
+# AAB para a Play Store
+npm run android:release
+
+# APK assinado para teste/sideload
+npm run android:release:apk
+```
+
+Saídas:
+
+- `android/app/build/outputs/bundle/release/app-release.aab`
+- `android/app/build/outputs/apk/release/app-release.apk`
+
+Para o build de publicação, defina `APP_VARIANT=production` e os IDs reais do AdMob em `EXPO_PUBLIC_ADMOB_ANDROID_APP_ID`, `EXPO_PUBLIC_ADMOB_IOS_APP_ID` e `EXPO_PUBLIC_ADMOB_REWARDED_ID`. Sem isso, o build usa as unidades de teste e o script avisa. A publicação na Play Store ainda depende da ficha da loja, do Data Safety e da revisão final.
 
 ## 🗂️ Estrutura do app
 
@@ -192,13 +217,14 @@ slycalc/
 - Nenhum segredo no código; IDs de anúncio de produção vêm de variáveis de build e builds de produção recusam unidades de teste.
 - SQL do histórico 100% parametrizado; sem `eval`, `new Function` ou HTML dinâmico.
 - Importação de backup limitada a 5 MB, 10 mil cálculos, JSON raso e checksum SHA-256.
+- O keystore de release fica fora do repositório; o build lê as credenciais de variáveis de ambiente.
 - CSV neutraliza fórmulas; câmbio e configuração remota usam HTTPS.
 - `npm run audit:contrast` valida o contraste AA das 8 paletas.
 - `npm audit` mantém avisos moderados em dependências de build/SVG, monitorados e sem caminho de exploração no app.
 
 ## ⚠️ Limitações conhecidas
 
-- A assinatura de release e a configuração de publicação na Play Store ainda não existem.
+- A ficha da Play Store (ícone, capturas, descrição e Data Safety) e a publicação ainda estão pendentes.
 - O anúncio recompensado existe só na tela de doação, usa a unidade de teste em desenvolvimento e fica oculto em produção enquanto `realAds` for falso; a doação externa funciona sem ele.
 - A build local depende do script de eCryptfs neste ambiente.
 - Sem pipeline de CI configurado.

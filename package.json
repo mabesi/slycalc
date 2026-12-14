@@ -58,7 +58,9 @@
     "typecheck": "tsc --noEmit",
     "android:prepare": "bash scripts/fix-ecryptfs-build.sh",
     "android:build": "npm run android:prepare && cd android && ./gradlew app:assembleDebug -x lint -x test -PreactNativeArchitectures=arm64-v8a",
-    "audit:contrast": "node scripts/contrast-audit.mjs"
+    "audit:contrast": "node scripts/contrast-audit.mjs",
+    "android:release": "bash scripts/build-release.sh",
+    "android:release:apk": "bash scripts/build-release.sh apk"
   },
   "private": true
 }

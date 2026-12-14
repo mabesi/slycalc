@@ -1,0 +1,98 @@
+# 14 — Publicação na Play Store
+
+**Status:** assinatura de release configurada em D57; AAB assinado gerado e verificado em 14/12/2026; ficha da loja e envio pendentes.
+
+---
+
+## 1. Assinatura
+
+| Item | Valor |
+| :--- | :--- |
+| Keystore | `~/.config/slycalc/release/slycalc-release.jks` (fora do repositório) |
+| Credenciais | `~/.config/slycalc/release/keystore.env` (permissão 600) |
+| Alias | `slycalc` |
+| Validade | 10.000 dias |
+| Plugin | `plugins/withReleaseSigning.js` |
+| Variáveis | `SLYCALC_KEYSTORE_PATH`, `SLYCALC_KEYSTORE_PASSWORD`, `SLYCALC_KEY_ALIAS`, `SLYCALC_KEY_PASSWORD` |
+
+**Faça backup do `.jks` e do `keystore.env` em local seguro.** Sem eles não é possível publicar atualizações.
+
+```bash
+npm run android:release       # AAB
+npm run android:release:apk   # APK assinado
+```
+
+Saídas em `android/app/build/outputs/`.
+
+---
+
+## 2. Versionamento
+
+- `app.json` → `expo.version` (nome da versão, ex.: `1.0.0`).
+- `app.json` → `expo.android.versionCode` (inteiro; **incrementar a cada envio**).
+- O `versionCode` atual é `1`.
+
+---
+
+## 3. Anúncios em produção
+
+Definir antes do build de publicação:
+
+```bash
+APP_VARIANT=production
+EXPO_PUBLIC_ADMOB_ANDROID_APP_ID=ca-app-pub-...~...
+EXPO_PUBLIC_ADMOB_IOS_APP_ID=ca-app-pub-...~...
+EXPO_PUBLIC_ADMOB_REWARDED_ID=ca-app-pub-.../...
+```
+
+Sem isso, o build usa as unidades de teste, o script avisa e o `app.config.ts` recusa IDs de teste quando `APP_VARIANT=production`.
+
+---
+
+## 4. Ficha da loja
+
+| Item | Pendência |
+| :--- | :--- |
+| Nome | Slycalc |
+| Descrição curta | Até 80 caracteres |
+| Descrição completa | Até 4.000 caracteres |
+| Ícone | 512 × 512 PNG |
+| Feature graphic | 1024 × 500 PNG |
+| Capturas | `specs/printscreen/09` a `16` (quatro temas × dois modos) |
+| Categoria | Ferramentas |
+| E-mail de contato | pliniomabesi@gmail.com |
+| Política de privacidade | `https://apps.mabesi.dev/slycalc/privacy_policy.html` |
+| Classificação de conteúdo | Questionário da Play |
+| Declaração de anúncios | Sim, contém anúncios |
+| Público-alvo | Adulto / não infantil |
+| Acesso ao app | Sem login ou restrição |
+
+### Data Safety
+
+- Histórico e preferências ficam no aparelho; não há conta nem backend próprio.
+- Exportações e backup são gerados localmente e compartilhados por ação do usuário.
+- SDK de anúncios: Google Mobile Ads (AdMob), anúncios não personalizados, UMP quando exigido.
+- Declarar coleta de identificadores de publicidade pelo SDK, conforme a política de privacidade.
+- Exclusão de dados: apagar histórico no app ou desinstalar.
+
+---
+
+## 5. Checklist de envio
+
+- [ ] Incrementar `versionCode`.
+- [ ] Informar `APP_VARIANT=production` e os IDs reais do AdMob.
+- [ ] Gerar o AAB assinado.
+- [ ] Testar o AAB em faixa interna (instalação, cálculo, temas, histórico, backup, PDF, anúncio).
+- [ ] Conferir a política de privacidade publicada.
+- [ ] Preencher ficha, capturas e Data Safety.
+- [ ] Revisar a declaração de anúncios e o consentimento UMP.
+- [ ] Enviar para revisão.
+
+---
+
+## 6. Verificação do AAB
+
+- Arquivo: `android/app/build/outputs/bundle/release/app-release.aab` (~80 MB, todos os ABIs e símbolos).
+- Certificado: `CN=Slycalc, OU=Mobile, O=Mabesi, L=Sao Paulo, ST=SP, C=BR`.
+- SHA-256 do certificado: `17:37:95:F2:15:DD:5D:A7:41:80:E4:DD:C4:5D:19:63:18:45:47:E3:55:EC:6A:EA:E8:70:C4:27:10:D1:06:FF`.
+- O build de verificação usou as unidades de teste do AdMob (`APP_VARIANT` não definido).

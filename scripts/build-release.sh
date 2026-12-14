@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+ENV_FILE="${SLYCALC_KEYSTORE_ENV:-$HOME/.config/slycalc/release/keystore.env}"
+
+if [[ ! -f "$ENV_FILE" ]]; then
+  echo "Arquivo de credenciais não encontrado: $ENV_FILE" >&2
+  echo "Defina SLYCALC_KEYSTORE_ENV ou crie o keystore seguindo o README." >&2
+  exit 1
+fi
+
+set -a
+# shellcheck disable=SC1090
+source "$ENV_FILE"
+set +a
+
+for var in SLYCALC_KEYSTORE_PATH SLYCALC_KEYSTORE_PASSWORD SLYCALC_KEY_ALIAS SLYCALC_KEY_PASSWORD; do
+  if [[ -z "${!var:-}" ]]; then
+    echo "Variável ausente em $ENV_FILE: $var" >&2
+    exit 1
+  fi
+done
+
+if [[ ! -f "$SLYCALC_KEYSTORE_PATH" ]]; then
+  echo "Keystore não encontrado em $SLYCALC_KEYSTORE_PATH" >&2
+  exit 1
+fi
+
+if [[ "${APP_VARIANT:-}" != "production" ]]; then
+  echo "AVISO: APP_VARIANT não é 'production'. O build usará as unidades de teste do AdMob."
+  echo "        Para publicar, defina APP_VARIANT=production e os IDs reais do AdMob."
+fi
+
+cd "$ROOT"
+npm run android:prepare
+
+cd android
+if [[ "${1:-aab}" == "apk" ]]; then
+  ./gradlew app:assembleRelease
+  echo "APK: $ROOT/android/app/build/outputs/apk/release/app-release.apk"
+else
+  ./gradlew app:bundleRelease
+  echo "AAB: $ROOT/android/app/build/outputs/bundle/release/app-release.aab"
+fi
