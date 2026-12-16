@@ -4,8 +4,13 @@ import base from './app.json';
 
 const TEST_ANDROID_APP_ID = 'ca-app-pub-3940256099942544~3347511713';
 const TEST_IOS_APP_ID = 'ca-app-pub-3940256099942544~1458002511';
+const TEST_ID_PREFIX = /^ca-app-pub-3940256099942544[~/]/;
 const APP_ID_PATTERN = /^ca-app-pub-\d{16}~\d{10}$/;
 const REWARDED_ID_PATTERN = /^ca-app-pub-\d{16}\/\d{10}$/;
+
+function isTestId(value: string): boolean {
+  return TEST_ID_PREFIX.test(value);
+}
 
 const androidAppId =
   process.env.EXPO_PUBLIC_ADMOB_ANDROID_APP_ID?.trim() || TEST_ANDROID_APP_ID;
@@ -18,13 +23,13 @@ const isProduction =
 
 if (isProduction) {
   const problems: string[] = [];
-  if (androidAppId === TEST_ANDROID_APP_ID || !APP_ID_PATTERN.test(androidAppId)) {
+  if (isTestId(androidAppId) || androidAppId === TEST_ANDROID_APP_ID || !APP_ID_PATTERN.test(androidAppId)) {
     problems.push('EXPO_PUBLIC_ADMOB_ANDROID_APP_ID');
   }
-  if (iosAppId === TEST_IOS_APP_ID || !APP_ID_PATTERN.test(iosAppId)) {
+  if (isTestId(iosAppId) || iosAppId === TEST_IOS_APP_ID || !APP_ID_PATTERN.test(iosAppId)) {
     problems.push('EXPO_PUBLIC_ADMOB_IOS_APP_ID');
   }
-  if (!rewardedId || !REWARDED_ID_PATTERN.test(rewardedId)) {
+  if (!rewardedId || isTestId(rewardedId) || !REWARDED_ID_PATTERN.test(rewardedId)) {
     problems.push('EXPO_PUBLIC_ADMOB_REWARDED_ID');
   }
   if (problems.length > 0) {
