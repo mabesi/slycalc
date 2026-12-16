@@ -7,7 +7,11 @@ import {
   TestIds,
 } from 'react-native-google-mobile-ads';
 
-import { ensureConsent, showPrivacyOptions } from '@/features/ads/consent';
+import {
+  ensureConsent,
+  isUmpTestMode,
+  showPrivacyOptions,
+} from '@/features/ads/consent';
 import { adsEnabled, useAdsConfig } from '@/features/ads/config';
 import { useTranslation } from '@/i18n/useTranslation';
 import { colors, createThemedStyles, radius, withAlpha, spacing } from '@/theme/tokens';
@@ -26,6 +30,7 @@ export function RewardedAdCard() {
 
   const visible = !configLoading && adsEnabled(realAds);
   const useTestUnit = __DEV__ || !realAds || !REAL_REWARDED_ID;
+  const umpTest = isUmpTestMode();
   const unitId = useTestUnit ? TestIds.REWARDED : (REAL_REWARDED_ID as string);
 
   const ad = useMemo(
@@ -79,7 +84,7 @@ export function RewardedAdCard() {
     });
 
     const start = async () => {
-      if (!useTestUnit) {
+      if (!useTestUnit || umpTest) {
         const consent = await ensureConsent();
         if (cancelled) return;
         setPrivacyOptionsRequired(consent.privacyOptionsRequired);
@@ -101,12 +106,27 @@ export function RewardedAdCard() {
       unsubscribeError();
       if (retry) clearTimeout(retry);
     };
-  }, [ad, visible, useTestUnit, setPrivacyOptionsRequired, t]);
+  }, [ad, visible, useTestUnit, umpTest, setPrivacyOptionsRequired, t]);
 
   if (!visible) return null;
 
   const show = () => {
     if (ready) ad.show();
+  };
+
+  const openPrivacyOptions = async () => {
+    const consent = await showPrivacyOptions();
+    if (!consent) return;
+    setPrivacyOptionsRequired(consent.privacyOptionsRequired);
+    if (!consent.canRequestAds) {
+      setReady(false);
+      setFailed(true);
+      return;
+    }
+    if (!ready) {
+      setFailed(false);
+      ad.load();
+    }
   };
 
   return (
@@ -136,7 +156,7 @@ export function RewardedAdCard() {
 
       {privacyOptionsRequired ? (
         <Pressable
-          onPress={() => void showPrivacyOptions()}
+          onPress={() => void openPrivacyOptions()}
           accessibilityRole="button"
           accessibilityLabel={t('donation.privacyOptions')}
           style={({ pressed }) => [styles.privacy, pressed && { opacity: 0.6 }]}

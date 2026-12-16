@@ -57,6 +57,26 @@ O script `npm run android:release` carrega esse arquivo, aplica o App ID no `And
 
 A configuração remota em `https://apps.mabesi.dev/appconfig.json` precisa ter `slycalc.realAds = true`; caso contrário o anúncio fica oculto em produção.
 
+### UMP (consentimento)
+
+No AdMob, criar e **publicar** a mensagem GDPR em **Privacy & messaging** para o app Slycalc, com a política de privacidade e os idiomas do app; configurar também US state regulations se houver distribuição nos EUA.
+
+No app:
+
+- `gatherConsent` roda ao abrir **Apoiar**, somente com unidade real (ou no modo de teste abaixo).
+- Se o UMP exigir, aparece **Opções de privacidade** no cartão.
+- Depois de fechar as opções de privacidade, o app reavalia o consentimento: bloqueia o anúncio se `canRequestAds` for falso ou carrega se voltar a ser permitido.
+
+Teste em desenvolvimento (a mensagem precisa estar publicada e o `AndroidManifest` com o App ID real, gerado pelo `build.env`):
+
+```bash
+EXPO_PUBLIC_UMP_TEST_EEA=1 npx expo start --clear
+```
+
+- `EXPO_PUBLIC_UMP_TEST_EEA=1`: usa `debugGeography: EEA` e, no Android, `forceTesting` (somente em `__DEV__`).
+- `EXPO_PUBLIC_UMP_TEST_DEVICE_IDS`: IDs de dispositivo de teste separados por vírgula (para aparelhos físicos/iOS).
+- Sem a flag, o desenvolvimento continua pulando o UMP e usando o anúncio de teste.
+
 Sem isso, o build usa as unidades de teste, o script avisa e o `app.config.ts` recusa IDs de teste quando `APP_VARIANT=production`.
 
 ---

@@ -774,6 +774,20 @@
   - O AAB anterior com unidades de teste foi descartado.
   - Ficha da Play Store, Data Safety e envio continuam pendentes.
 
+## D59 — UMP: reavaliação do consentimento e modo de teste
+
+- **Data:** 16/12/2026
+- **Contexto:** depois de fechar “Opções de privacidade”, o app não reavaliava o consentimento nem recarregava o anúncio; em desenvolvimento o UMP era sempre pulado, dificultando validar o formulário.
+- **Decisão:**
+  - `showPrivacyOptions()` agora retorna o consentimento atualizado lido via `AdsConsent.getConsentInfo()`.
+  - O cartão do anúncio atualiza `privacyOptionsRequired`, bloqueia o anúncio se `canRequestAds` virar falso e chama `ad.load()` se o consentimento for permitido e o anúncio ainda não estiver pronto.
+  - Modo de teste em desenvolvimento com `EXPO_PUBLIC_UMP_TEST_EEA=1`: usa `debugGeography: EEA`, `forceTesting` no Android e `EXPO_PUBLIC_UMP_TEST_DEVICE_IDS` opcional; só é avaliado quando `__DEV__` é verdadeiro.
+  - Com a flag, o `gatherConsent` roda mesmo usando a unidade de teste, desde que o manifesto tenha o App ID real e a mensagem esteja publicada no AdMob.
+- **Consequências:**
+  - O usuário pode recusar/alterar o consentimento e o anúncio reage sem reiniciar o app.
+  - O formulário UMP pode ser validado antes do build de produção.
+  - Sem a flag, o comportamento de desenvolvimento continua usando anúncio de teste sem UMP.
+
 ## Decisões técnicas tomadas por consequência (não entrevistadas)
 
 | ID | Decisão | Justificativa |
