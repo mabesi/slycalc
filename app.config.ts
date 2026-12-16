@@ -14,7 +14,8 @@ function isTestId(value: string): boolean {
 
 const androidAppId =
   process.env.EXPO_PUBLIC_ADMOB_ANDROID_APP_ID?.trim() || TEST_ANDROID_APP_ID;
-const iosAppId = process.env.EXPO_PUBLIC_ADMOB_IOS_APP_ID?.trim() || TEST_IOS_APP_ID;
+const configuredIosAppId = process.env.EXPO_PUBLIC_ADMOB_IOS_APP_ID?.trim();
+const iosAppId = configuredIosAppId || TEST_IOS_APP_ID;
 const rewardedId = process.env.EXPO_PUBLIC_ADMOB_REWARDED_ID?.trim();
 
 const isProduction =
@@ -26,7 +27,11 @@ if (isProduction) {
   if (isTestId(androidAppId) || androidAppId === TEST_ANDROID_APP_ID || !APP_ID_PATTERN.test(androidAppId)) {
     problems.push('EXPO_PUBLIC_ADMOB_ANDROID_APP_ID');
   }
-  if (isTestId(iosAppId) || iosAppId === TEST_IOS_APP_ID || !APP_ID_PATTERN.test(iosAppId)) {
+  // O ID iOS só é obrigatório quando informado (build Android não exige app iOS no AdMob).
+  if (
+    configuredIosAppId &&
+    (isTestId(iosAppId) || iosAppId === TEST_IOS_APP_ID || !APP_ID_PATTERN.test(iosAppId))
+  ) {
     problems.push('EXPO_PUBLIC_ADMOB_IOS_APP_ID');
   }
   if (!rewardedId || isTestId(rewardedId) || !REWARDED_ID_PATTERN.test(rewardedId)) {

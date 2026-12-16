@@ -1,6 +1,6 @@
 # 14 — Publicação na Play Store
 
-**Status:** assinatura de release configurada em D57; AAB assinado gerado e verificado em 14/12/2026; ficha da loja e envio pendentes.
+**Status:** assinatura de release configurada em D57; IDs reais do AdMob configurados em 16/12/2026; ficha da loja e envio pendentes.
 
 ---
 
@@ -36,14 +36,26 @@ Saídas em `android/app/build/outputs/`.
 
 ## 3. Anúncios em produção
 
-Definir antes do build de publicação:
+IDs reais do Slycalc:
+
+| Item | Valor |
+| :--- | :--- |
+| App ID Android | `ca-app-pub-5835658762461800~9606452615` |
+| Bloco Rewarded | `ca-app-pub-5835658762461800/6894685488` |
+| App ID iOS | não configurado (build Android não exige) |
+
+As credenciais de build ficam em `~/.config/slycalc/release/build.env` (permissão 600, fora do repositório):
 
 ```bash
 APP_VARIANT=production
-EXPO_PUBLIC_ADMOB_ANDROID_APP_ID=ca-app-pub-...~...
-EXPO_PUBLIC_ADMOB_IOS_APP_ID=ca-app-pub-...~...
-EXPO_PUBLIC_ADMOB_REWARDED_ID=ca-app-pub-.../...
+EXPO_PUBLIC_ADMOB_ANDROID_APP_ID=ca-app-pub-5835658762461800~9606452615
+EXPO_PUBLIC_ADMOB_REWARDED_ID=ca-app-pub-5835658762461800/6894685488
+# EXPO_PUBLIC_ADMOB_IOS_APP_ID=...  (somente se for publicar iOS)
 ```
+
+O script `npm run android:release` carrega esse arquivo, aplica o App ID no `AndroidManifest` via prebuild quando necessário e gera o AAB de produção.
+
+A configuração remota em `https://apps.mabesi.dev/appconfig.json` precisa ter `slycalc.realAds = true`; caso contrário o anúncio fica oculto em produção.
 
 Sem isso, o build usa as unidades de teste, o script avisa e o `app.config.ts` recusa IDs de teste quando `APP_VARIANT=production`.
 

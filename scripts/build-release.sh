@@ -3,6 +3,7 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 ENV_FILE="${SLYCALC_KEYSTORE_ENV:-$HOME/.config/slycalc/release/keystore.env}"
+BUILD_ENV_FILE="${SLYCALC_BUILD_ENV:-$HOME/.config/slycalc/release/build.env}"
 
 if [[ ! -f "$ENV_FILE" ]]; then
   echo "Arquivo de credenciais não encontrado: $ENV_FILE" >&2
@@ -13,6 +14,10 @@ fi
 set -a
 # shellcheck disable=SC1090
 source "$ENV_FILE"
+if [[ -f "$BUILD_ENV_FILE" ]]; then
+  # shellcheck disable=SC1090
+  source "$BUILD_ENV_FILE"
+fi
 set +a
 
 for var in SLYCALC_KEYSTORE_PATH SLYCALC_KEYSTORE_PASSWORD SLYCALC_KEY_ALIAS SLYCALC_KEY_PASSWORD; do
@@ -33,6 +38,22 @@ if [[ "${APP_VARIANT:-}" != "production" ]]; then
 fi
 
 cd "$ROOT"
+
+# Só regenera o projeto nativo quando o App ID do AdMob ou o plugin de assinatura
+# ainda não estão aplicados; caso contrário preserva os caches de build.
+NEEDS_PREBUILD=0
+if ! grep -q "SLYCALC_KEYSTORE_PATH" android/app/build.gradle 2>/dev/null; then
+  NEEDS_PREBUILD=1
+fi
+if [[ -n "${EXPO_PUBLIC_ADMOB_ANDROID_APP_ID:-}" ]] && \
+   ! grep -q "android:value=\"${EXPO_PUBLIC_ADMOB_ANDROID_APP_ID}\"" android/app/src/main/AndroidManifest.xml 2>/dev/null; then
+  NEEDS_PREBUILD=1
+fi
+if [[ "$NEEDS_PREBUILD" == "1" ]]; then
+  echo "Atualizando projeto nativo (prebuild)..."
+  npx expo prebuild --platform android --no-install >/dev/null
+fi
+
 npm run android:prepare
 
 cd android

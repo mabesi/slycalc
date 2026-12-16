@@ -127,6 +127,7 @@ O keystore **não fica no repositório**. A configuração lê as credenciais de
 
 - Keystore: `~/.config/slycalc/release/slycalc-release.jks`
 - Credenciais: `~/.config/slycalc/release/keystore.env` (permissão 600)
+- Build de produção: `~/.config/slycalc/release/build.env` (permissão 600), com `APP_VARIANT=production` e os IDs reais do AdMob
 - O plugin `plugins/withReleaseSigning.js` injeta a assinatura no `build.gradle` gerado.
 
 Faça backup dos dois arquivos: sem o keystore não é possível atualizar o app na Play Store.
