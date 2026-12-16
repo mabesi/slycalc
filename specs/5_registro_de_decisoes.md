@@ -758,6 +758,22 @@
   - Backup do keystore e do `keystore.env` é obrigatório para futuras atualizações.
   - Publicação na Play Store segue pendente de ficha, capturas e revisão final.
 
+## D58 — IDs reais do AdMob
+
+- **Data:** 16/12/2026
+- **Contexto:** o produto forneceu o App ID Android e o bloco Rewarded reais para publicação com anúncios.
+- **Decisão:**
+  - Credenciais de build em `~/.config/slycalc/release/build.env` (fora do repositório): `APP_VARIANT=production`, App ID `ca-app-pub-5835658762461800~9606452615` e Rewarded `ca-app-pub-5835658762461800/6894685488`.
+  - `app.config.ts` exige/valida o App ID iOS apenas quando ele é informado; build Android não precisa de app iOS no AdMob.
+  - A guarda de produção recusa qualquer ID com prefixo de teste (App IDs e unidade rewarded).
+  - `scripts/build-release.sh` carrega o `build.env` e roda prebuild apenas se o App ID no manifesto ou o plugin de assinatura divergirem.
+  - `appconfig.json` do repo `apps` passou a ter `slycalc.realAds = true` em `https://apps.mabesi.dev/appconfig.json`.
+  - AAB de produção assinado gerado e copiado para `../slycalc-release/slycalc-1.0.0-vc1.aab`.
+- **Consequências:**
+  - O app está pronto para teste interno na Play Store com anúncios reais.
+  - O AAB anterior com unidades de teste foi descartado.
+  - Ficha da Play Store, Data Safety e envio continuam pendentes.
+
 ## Decisões técnicas tomadas por consequência (não entrevistadas)
 
 | ID | Decisão | Justificativa |
