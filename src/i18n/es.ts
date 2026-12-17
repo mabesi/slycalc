@@ -496,6 +496,11 @@ const es: Record<TranslationKey, string> = {
   'custom.reset': 'Restaurar predeterminados',
   'custom.resetConfirm': '¿Restaurar atajos, secciones, favoritas y sugerencias predeterminados?',
   'custom.done': 'Listo',
+  'tools.search': 'Buscar herramienta',
+  'tools.noResults': 'Ninguna herramienta encontrada',
+  'history.toolHistory': 'Historial de la herramienta',
+  'settings.historyLimit': 'Límite del historial',
+  'settings.historyLimitHint': 'Por encima del límite, se descartan los cálculos más antiguos no favoritos.',
 };
 
 export default es;

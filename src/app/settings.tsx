@@ -16,6 +16,10 @@ import {
   type BackupFile,
 } from '@/features/settings/backup';
 import { useBackupPrefs } from '@/features/settings/backupPrefs';
+import {
+  HISTORY_LIMIT_OPTIONS,
+  useHistoryPrefs,
+} from '@/features/history/historyPrefs';
 import { buildHistoryPdf, pdfToBase64 } from '@/features/settings/pdf';
 import { Chips } from '@/features/tools/components';
 import { useCurrencyStore } from '@/features/settings/currency';
@@ -37,6 +41,7 @@ import {
   listCalculations,
   mergeCalculations,
   replaceAllCalculations,
+  trimCalculations,
 } from '@/storage/history';
 
 const PRIVACY_URL = 'https://apps.mabesi.dev/slycalc/privacy_policy.html';
@@ -46,6 +51,8 @@ export default function SettingsScreen() {
   const { t, locale, preference, system } = useTranslation();
   const clear = useHistoryStore((state) => state.clear);
   const reload = useHistoryStore((state) => state.reload);
+  const historyLimit = useHistoryPrefs((state) => state.limit);
+  const setHistoryLimit = useHistoryPrefs((state) => state.setLimit);
   const currency = useCurrencyStore((state) => state.currency);
   const setCurrency = useCurrencyStore((state) => state.setCurrency);
   const { theme } = useTheme();
@@ -125,7 +132,7 @@ export default function SettingsScreen() {
       });
       const directory = FileSystem.cacheDirectory;
       if (!directory) throw new Error('No cache directory');
-      const uri = `${directory}slycalc-backup.json`;
+      const uri = `${directory}slycalc-backup.slycalc.json`;
       await FileSystem.writeAsStringAsync(uri, JSON.stringify(backup, null, 2), {
         encoding: FileSystem.EncodingType.UTF8,
       });
@@ -150,6 +157,7 @@ export default function SettingsScreen() {
         await mergeCalculations(backup.data.calculations);
       }
       restorePreferences(backup);
+      await trimCalculations(useHistoryPrefs.getState().limit);
       await reload();
       Alert.alert(
         t('settings.backupImported'),
@@ -432,6 +440,23 @@ export default function SettingsScreen() {
           <Text style={[styles.rowLabel, styles.danger]}>{t('settings.clear')}</Text>
           <Text style={styles.chevron}>›</Text>
         </Pressable>
+
+        <Text style={styles.note}>{t('settings.historyLimit')}</Text>
+        <Chips
+          neon
+          wrap
+          options={HISTORY_LIMIT_OPTIONS.map((option) => ({
+            value: String(option),
+            label: option.toLocaleString(locale),
+          }))}
+          selected={String(historyLimit)}
+          onSelect={(value) => {
+            const next = Number(value);
+            setHistoryLimit(next);
+            void trimCalculations(next).then(reload);
+          }}
+        />
+        <Text style={styles.note}>{t('settings.historyLimitHint')}</Text>
 
         <Text style={styles.section}>{t('settings.backup')}</Text>
         <Text style={styles.note}>{t('settings.backupCategories')}</Text>

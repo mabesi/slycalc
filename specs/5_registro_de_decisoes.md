@@ -821,6 +821,23 @@
   - A organização vale para os quatro temas, sem alterar dados ou cálculos.
   - Organização e uso ficam locais e não entram no backup JSON (apenas histórico e preferências de idioma/moeda continuam no backup).
 
+## D62 — Complementos de conformidade após auditoria da especificação
+
+- **Data:** 16/12/2026
+- **Contexto:** após a personalização da Home, foi feita uma varredura nos requisitos da especificação para encontrar itens ainda não implementados.
+- **Decisão:**
+  - **NAV-006:** o catálogo ganhou busca por nome/descrição e chips das 5 categorias (Todas, Matemática, Finanças, Compras, Cotidiano, Conversores), mantendo favoritos primeiro.
+  - **HIST-001:** cada linha do histórico mostra o ícone e o nome da ferramenta de origem (quando houver `toolId`).
+  - **NAV-009:** o cabeçalho de cada tela de ferramenta ganhou um botão de Histórico que abre `/history?tool=<id>` já filtrado pela ferramenta e categoria.
+  - **DATA-010:** teto de histórico configurável em Configurações → Dados (500, 1.000, 2.000 ou 5.000; padrão 2.000). Ao passar do limite, os cálculos mais antigos não favoritos são descartados; importações também respeitam o teto.
+  - **DATA-002:** o arquivo de backup exportado passou a se chamar `slycalc-backup.slycalc.json`.
+  - **SRC-002:** o cache de câmbio passou a carregar `methodology` além de `source` e `fetchedAt`.
+- **Pendências conhecidas:**
+  - **HIST-007:** o toque no histórico reutiliza a expressão na calculadora da Home; não repreenche os campos da ferramenta de origem (exigiria guardar o snapshot de entradas por cálculo).
+  - **HIST-011:** a lista é cronológica e o filtro Favoritos restringe aos favoritos; não existe uma ordenação separada “favoritos primeiro”.
+- **Consequências:**
+  - A maior parte dos requisitos do MVP fica coberta; as duas pendências acima ficam registradas nos requisitos.
+
 ## Decisões técnicas tomadas por consequência (não entrevistadas)
 
 | ID | Decisão | Justificativa |

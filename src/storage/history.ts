@@ -119,6 +119,22 @@ export async function addCalculation(
   };
 }
 
+/** DATA-010: mantém no máximo `limit` cálculos, descartando os mais antigos não favoritos. */
+export async function trimCalculations(limit: number): Promise<void> {
+  const db = await getDatabase();
+  const safe = Math.max(1, Math.floor(limit));
+  await db.runAsync(
+    `DELETE FROM calculations
+     WHERE is_favorite = 0 AND id IN (
+       SELECT id FROM calculations
+       WHERE is_favorite = 0
+       ORDER BY created_at ASC, id ASC
+       LIMIT MAX(0, (SELECT COUNT(*) FROM calculations) - ?)
+     )`,
+    safe,
+  );
+}
+
 export async function setCalculationFavorite(id: number, favorite: boolean): Promise<void> {
   const db = await getDatabase();
   await db.runAsync('UPDATE calculations SET is_favorite = ? WHERE id = ?', favorite ? 1 : 0, id);

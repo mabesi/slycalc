@@ -7,7 +7,9 @@ import {
   deleteCalculations,
   listCalculations,
   setCalculationFavorite,
+  trimCalculations,
 } from '@/storage/history';
+import { useHistoryPrefs } from '@/features/history/historyPrefs';
 
 export interface RecentCalculation {
   id: number;
@@ -64,6 +66,7 @@ export const useHistoryStore = create<HistoryState>((set, get) => ({
 
   add: async ({ value, label, place, occurredAt, toolId }) => {
     const row = await addCalculation(label, value, { place, occurredAt, toolId });
+    await trimCalculations(useHistoryPrefs.getState().limit);
     set((state) => ({
       items: [
         {

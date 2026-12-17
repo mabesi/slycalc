@@ -153,10 +153,10 @@ RootStack (NativeStack)
 | NAV-015 | O botão de ajuda fica ao lado de Configurações, no canto direito, e abre a página de tópicos. |
 | NAV-004 | Nenhuma ferramenta fica a mais de 2 toques da Home (nó → tela, ou "Todas as ferramentas" → tela). |
 | NAV-005 | A Home oferece 8 slots de atalho configuráveis (`HOME-002`). |
-| NAV-006 | "Todas as ferramentas" abre o catálogo com busca e as 5 categorias. |
+| NAV-006 | "Todas as ferramentas" abre o catálogo com busca e as 5 categorias. *(D62.)* |
 | NAV-007 | Ferramentas sem slot na Home permanecem acessíveis em ≤ 2 toques. |
 | NAV-008 | Ao voltar de uma ferramenta, os dados digitados permanecem na tela enquanto a sessão durar. |
-| NAV-009 | Abrir Histórico a partir de um resultado filtra automaticamente pela ferramenta de origem. |
+| NAV-009 | Abrir Histórico a partir de um resultado filtra automaticamente pela ferramenta de origem. *(D62: ícone de histórico no cabeçalho de cada ferramenta.)* |
 | NAV-010 | Deep link por ferramenta (`slycalc://tool/percentage`) abre a tela já pronta. |
 | NAV-011 | Nenhuma tela exige mais de um modal sobreposto. |
 | NAV-012 | O back físico do Android nunca fecha o app a partir de uma tela interna. |
@@ -444,7 +444,7 @@ cache_entries         cache_key TEXT PK, payload TEXT, source TEXT,
 | DATA-007 | Escolher categorias incluídas no backup (histórico, prefs, favoritos). *(D49: Histórico, Favoritos e Preferências.)* |
 | DATA-008 | Migrações encadeadas e idempotentes. |
 | DATA-009 | Importação não destrutiva: mesclar ou substituir, nunca sobrescrever em silêncio. |
-| DATA-010 | Teto de histórico configurável (padrão 2.000), com descarte do mais antigo não favoritado. |
+| DATA-010 | Teto de histórico configurável (padrão 2.000), com descarte do mais antigo não favoritado. *(D62.)* |
 
 ### 7.4 Formato de backup
 
@@ -466,13 +466,13 @@ Cache de dados externos **não** entra no backup por padrão.
 
 | ID | Requisito |
 | :--- | :--- |
-| HIST-001 | Lista cronológica com ferramenta, expressão, resultado e data. |
+| HIST-001 | Lista cronológica com ferramenta, expressão, resultado e data. *(D62: ícone e nome da ferramenta.)* |
 | HIST-002 | Busca textual por expressão, resultado e rótulo da ferramenta. |
 | HIST-003 | Filtro por categoria e por ferramenta. *(Categoria em D39 e ferramenta em D40.)* |
 | HIST-004 | Favoritar e desafixar. |
 | HIST-005 | Excluir individualmente. |
 | HIST-006 | Selecionar múltiplos e excluir em lote. |
-| HIST-007 | Reabrir cálculo preenchido na ferramenta de origem. |
+| HIST-007 | Reabrir cálculo preenchido na ferramenta de origem. *(Parcial: reutiliza a expressão na calculadora da Home; não repreenche os campos da ferramenta.)* |
 | HIST-008 | Copiar e compartilhar resultado. |
 | HIST-009 | Exportar CSV, TXT e PDF. *(PDF em D50.)* |
 | HIST-010 | Limpar tudo preservando favoritos, com confirmação. |
@@ -491,7 +491,7 @@ Feature → DataSourceRepository → ProviderAdapter(A|B) → Validator → Cach
 | ID | Requisito |
 | :--- | :--- |
 | SRC-001 | Nenhuma tela chama API diretamente. |
-| SRC-002 | Todo dado externo carrega `source`, `fetchedAt`, `methodology`. |
+| SRC-002 | Todo dado externo carrega `source`, `fetchedAt`, `methodology`. *(D62: `methodology` adicionado ao cache de câmbio.)* |
 | SRC-003 | Timeout curto, retry limitado (máx. 2) e sem retry em erro de contrato. |
 | SRC-004 | Fallback apenas entre fontes de mesma metodologia. |
 | SRC-005 | Falha total → último valor válido com selo de idade; nunca zero. |

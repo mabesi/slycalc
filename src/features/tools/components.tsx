@@ -1,4 +1,4 @@
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import type { ReactNode } from 'react';
 import {
   Pressable,
@@ -14,6 +14,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Icon } from '@/features/home/icons';
+import { toolDef } from '@/features/home/tools';
 import { useTranslation } from '@/i18n/useTranslation';
 import { fonts } from '@/theme/fonts';
 import { colors, createThemedStyles, radius, withAlpha, spacing, glow } from '@/theme/tokens';
@@ -32,7 +33,9 @@ interface ToolHeaderProps {
 
 export function ToolHeader({ title, action }: ToolHeaderProps) {
   const router = useRouter();
+  const params = useLocalSearchParams<{ id?: string }>();
   const { t } = useTranslation();
+  const tool = toolDef(typeof params.id === 'string' ? params.id : undefined);
 
   return (
     <View style={styles.header}>
@@ -45,6 +48,16 @@ export function ToolHeader({ title, action }: ToolHeaderProps) {
         <Icon name="back" size={18} color={colors.text} strokeWidth={1.8} />
       </Pressable>
       <Text style={styles.title}>{title}</Text>
+      {tool ? (
+        <Pressable
+          onPress={() => router.push({ pathname: '/history', params: { tool: tool.id } })}
+          accessibilityRole="button"
+          accessibilityLabel={t('history.toolHistory')}
+          style={({ pressed }) => [styles.back, pressed && { opacity: 0.6 }]}
+        >
+          <Icon name="history" size={18} color={colors.cyan} strokeWidth={1.8} />
+        </Pressable>
+      ) : null}
       {action ? (
         <Pressable
           onPress={action.onPress}

@@ -496,6 +496,11 @@ const en: Record<TranslationKey, string> = {
   'custom.reset': 'Restore defaults',
   'custom.resetConfirm': 'Restore default shortcuts, sections, favorites and suggestions?',
   'custom.done': 'Done',
+  'tools.search': 'Search tools',
+  'tools.noResults': 'No tools found',
+  'history.toolHistory': 'Tool history',
+  'settings.historyLimit': 'History limit',
+  'settings.historyLimitHint': 'Above the limit, the oldest non-favorite calculations are discarded.',
 };
 
 export default en;

@@ -493,6 +493,11 @@ const pt = {
   'custom.reset': 'Restaurar padrão',
   'custom.resetConfirm': 'Restaurar atalhos, seções, favoritos e sugestões padrão?',
   'custom.done': 'Concluir',
+  'tools.search': 'Buscar ferramenta',
+  'tools.noResults': 'Nenhuma ferramenta encontrada',
+  'history.toolHistory': 'Histórico da ferramenta',
+  'settings.historyLimit': 'Limite do histórico',
+  'settings.historyLimitHint': 'Acima do limite, os cálculos mais antigos não favoritos são descartados.',
 };
 
 export default pt;

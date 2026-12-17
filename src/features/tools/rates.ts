@@ -8,6 +8,7 @@ export interface RateCache {
   fetchedAt: number;
   quotedAt: number;
   source: string;
+  methodology: string;
 }
 
 const PREFIX = 'slycalc:rates:';
@@ -47,6 +48,7 @@ async function fetchPrimary(base: string): Promise<RateCache> {
       fetchedAt: Date.now(),
       quotedAt: json.time_last_update_unix ? json.time_last_update_unix * 1000 : Date.now(),
       source: 'open.er-api.com',
+      methodology: 'taxa de referência diária (open.er-api.com)',
     };
   } finally {
     clearTimeout(timer);
@@ -83,6 +85,7 @@ async function fetchFallback(base: string): Promise<RateCache> {
       fetchedAt: Date.now(),
       quotedAt: Number.isFinite(quotedAt) ? quotedAt : Date.now(),
       source: 'currency-api (jsDelivr)',
+      methodology: 'tabela diária currency-api (jsDelivr)',
     };
   } finally {
     clearTimeout(timer);

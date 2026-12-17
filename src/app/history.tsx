@@ -1,4 +1,4 @@
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Alert, FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -11,6 +11,7 @@ import {
   type HistoryCategory,
 } from '@/features/history/categories';
 import { useCalcBridge } from '@/features/home/bridge';
+import { toolDef } from '@/features/home/tools';
 import { useHistoryStore } from '@/features/home/historyStore';
 import { formatValue } from '@/features/home/formatValue';
 import { Chips } from '@/features/tools/components';
@@ -23,6 +24,7 @@ import { type } from '@/theme/typography';
 export default function HistoryScreen() {
   useTheme();
   const router = useRouter();
+  const params = useLocalSearchParams<{ tool?: string }>();
   const { t, locale, decimalSeparator } = useTranslation();
   const items = useHistoryStore((state) => state.items);
   const remove = useHistoryStore((state) => state.remove);
@@ -31,9 +33,12 @@ export default function HistoryScreen() {
   const clear = useHistoryStore((state) => state.clear);
   const setPending = useCalcBridge((state) => state.setPending);
   const [query, setQuery] = useState('');
+  const initialTool = params.tool && toolDef(params.tool) ? params.tool : null;
   const [filter, setFilter] = useState<'all' | 'favorites'>('all');
-  const [categoryFilter, setCategoryFilter] = useState<'all' | HistoryCategory>('all');
-  const [toolFilter, setToolFilter] = useState<string | null>(null);
+  const [categoryFilter, setCategoryFilter] = useState<'all' | HistoryCategory>(
+    () => categoryForTool(initialTool) ?? 'all',
+  );
+  const [toolFilter, setToolFilter] = useState<string | null>(initialTool);
   const [selecting, setSelecting] = useState(false);
   const [selected, setSelected] = useState<Set<number>>(new Set());
 
@@ -289,7 +294,9 @@ export default function HistoryScreen() {
           keyExtractor={(item) => String(item.id)}
           contentContainerStyle={styles.list}
           renderItem={({ item }) => {
+            const tool = toolDef(item.toolId);
             const context = [
+              tool ? t(tool.labelKey) : null,
               item.place,
               item.occurredAt ? formatDateTime(item.occurredAt, locale) : null,
             ]
@@ -309,7 +316,7 @@ export default function HistoryScreen() {
                 style={({ pressed }) => [styles.rowMain, pressed && { opacity: 0.7 }]}
               >
                 <View style={styles.rowIcon}>
-                  <Icon name="descontos" size={18} color={colors.cyan} strokeWidth={1.6} />
+                  <Icon name={tool?.icon ?? 'history'} size={18} color={colors.cyan} strokeWidth={1.6} />
                 </View>
                 <View style={styles.rowBody}>
                   {context ? (

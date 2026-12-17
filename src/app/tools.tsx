@@ -1,11 +1,16 @@
 import { useRouter } from 'expo-router';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useState } from 'react';
+import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import type { HistoryCategory } from '@/features/history/categories';
+import { TOOL_CATEGORY } from '@/features/history/categories';
 import { useTheme } from '@/theme/themeStore';
+import { fonts } from '@/theme/fonts';
 import { Icon } from '@/features/home/icons';
 import { useHomePrefs } from '@/features/home/homePrefs';
 import { TOOL_DEFS } from '@/features/home/tools';
+import { Chips } from '@/features/tools/components';
 import { useTranslation } from '@/i18n/useTranslation';
 import { colors, createThemedStyles, radius, withAlpha, spacing, glow } from '@/theme/tokens';
 import { type } from '@/theme/typography';
@@ -16,11 +21,20 @@ export default function ToolsScreen() {
   const { t } = useTranslation();
   const favorites = useHomePrefs((state) => state.favorites);
   const toggleFavorite = useHomePrefs((state) => state.toggleFavorite);
+  const [query, setQuery] = useState('');
+  const [category, setCategory] = useState<'all' | HistoryCategory>('all');
 
-  const tools = [...TOOL_DEFS].sort(
-    (first, second) =>
-      Number(favorites.includes(second.id)) - Number(favorites.includes(first.id)),
-  );
+  const term = query.trim().toLowerCase();
+  const tools = [...TOOL_DEFS]
+    .filter((tool) => {
+      if (category !== 'all' && TOOL_CATEGORY[tool.id] !== category) return false;
+      if (!term) return true;
+      return `${t(tool.labelKey)} ${t(tool.descriptionKey)}`.toLowerCase().includes(term);
+    })
+    .sort(
+      (first, second) =>
+        Number(favorites.includes(second.id)) - Number(favorites.includes(first.id)),
+    );
 
   return (
     <SafeAreaView style={styles.safe}>
@@ -36,7 +50,43 @@ export default function ToolsScreen() {
         <Text style={styles.title}>{t('home.allTools')}</Text>
       </View>
 
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <View style={styles.search}>
+        <TextInput
+          value={query}
+          onChangeText={setQuery}
+          placeholder={t('tools.search')}
+          placeholderTextColor={colors.textMuted}
+          accessibilityLabel={t('tools.search')}
+          style={styles.searchInput}
+        />
+        {query ? (
+          <Pressable onPress={() => setQuery('')} hitSlop={8} accessibilityLabel={t('history.clearSearch')}>
+            <Text style={styles.searchClear}>×</Text>
+          </Pressable>
+        ) : null}
+      </View>
+      <Chips
+        neon
+        compact
+        scroll
+        options={[
+          { value: 'all', label: t('history.allCategories') },
+          { value: 'math', label: t('history.catMath') },
+          { value: 'finance', label: t('history.catFinance') },
+          { value: 'shopping', label: t('history.catShopping') },
+          { value: 'daily', label: t('history.catDaily') },
+          { value: 'converters', label: t('history.catConverters') },
+        ]}
+        selected={category}
+        onSelect={(value) => setCategory(value as 'all' | HistoryCategory)}
+      />
+
+      <ScrollView
+        contentContainerStyle={styles.content}
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+      >
+        {tools.length === 0 ? <Text style={styles.empty}>{t('tools.noResults')}</Text> : null}
         {tools.map((tool) => {
           const favorite = favorites.includes(tool.id);
           return (
@@ -97,7 +147,26 @@ const styles = createThemedStyles(() => StyleSheet.create({
     textShadowColor: glow(colors.cyanDeep, 0.55),
     textShadowRadius: 10,
   },
-  content: { paddingTop: spacing.sm, paddingBottom: spacing.xl },
+  content: { paddingTop: spacing.xs, paddingBottom: spacing.xl },
+  search: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    paddingHorizontal: spacing.md,
+    borderWidth: 1,
+    borderColor: withAlpha(colors.violetDeep, 0.45),
+    backgroundColor: withAlpha(colors.violetDeepest, 0.45),
+    borderRadius: radius.sm,
+  },
+  searchInput: {
+    flex: 1,
+    fontFamily: fonts.ui,
+    fontSize: 14,
+    color: colors.text,
+    paddingVertical: spacing.sm,
+  },
+  searchClear: { color: colors.pink, fontSize: 22 },
+  empty: { ...type.bodySmall, color: colors.textMuted, textAlign: 'center', paddingVertical: spacing.xl },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
