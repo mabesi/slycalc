@@ -788,6 +788,20 @@
   - O formulário UMP pode ser validado antes do build de produção.
   - Sem a flag, o comportamento de desenvolvimento continua usando anúncio de teste sem UMP.
 
+## D60 — Correção do R8 no release (WorkManager)
+
+- **Data:** 16/12/2026
+- **Contexto:** o primeiro APK de release, após instalar e abrir, fechava com `FATAL EXCEPTION: Failed to create an instance of androidx.work.impl.WorkDatabase`.
+- **Diagnóstico:** com `minifyEnabled=true`, o R8 removeu o construtor `<init>()` de `androidx.work.impl.WorkDatabase_Impl` (visível em `usage.txt`), que o Room instancia por reflexão; o `proguard.txt` do WorkManager 2.7.0 não protege esse construtor.
+- **Decisão:**
+  - Adicionada a regra `-keep class androidx.work.impl.WorkDatabase_Impl { *; }` em `proguard-rules.pro`.
+  - O plugin `plugins/withReleaseSigning.js` passou a injetar essa regra no arquivo gerado pelo prebuild (`withRoomKeepRules`).
+  - O APK de release foi reconstruído e testado: instala no aparelho físico, o processo sobe sem crash e abre no emulador Pixel_API_35 (Home e Apoiar).
+- **Consequências:**
+  - A minificação/R8 continua habilitada no release, com a regra preservada em futuros prebuilds.
+  - O AAB de produção precisou ser regerado com a correção.
+  - O teste no emulador mostrou “Ad unavailable” na tela Apoiar (sem Play Services/mensagem UMP), sem crash do app.
+
 ## Decisões técnicas tomadas por consequência (não entrevistadas)
 
 | ID | Decisão | Justificativa |
