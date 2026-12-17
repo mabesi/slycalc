@@ -182,6 +182,8 @@ Ordem vertical (composição Obsidiana; outros temas podem recompor, preservando
 
 ### 4.4 Requisitos da Home
 
+> **Status:** HOME-001..008 implementados em D61; HOME-009 e HOME-010 já estavam atendidos.
+
 | ID | Requisito |
 | :--- | :--- |
 | HOME-001 | Reorganizar atalhos e seções por arrastar-e-soltar. |

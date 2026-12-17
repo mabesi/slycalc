@@ -1,7 +1,7 @@
 import { Image, ImageBackground } from 'expo-image';
 import { useFocusEffect, useRouter } from 'expo-router';
-import { useCallback, useEffect, useState } from 'react';
-import { StyleSheet, View, useWindowDimensions } from 'react-native';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Alert, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { colors, createThemedStyles, withAlpha } from '@/theme/tokens';
@@ -17,6 +17,8 @@ import { PrismDisplay } from '@/features/home/PrismDisplay';
 import { useCalculator } from '@/features/home/useCalculator';
 import { useTranslation } from '@/i18n/useTranslation';
 import { useHistoryStore } from '@/features/home/historyStore';
+import { suggestionFor, useHomePrefs } from '@/features/home/homePrefs';
+import { toolDef } from '@/features/home/tools';
 import { useTheme } from '@/theme/themeStore';
 
 const fundo = require('../../assets/images/fundo.jpg');
@@ -31,11 +33,20 @@ export default function HomeScreen() {
   const { width, height } = useWindowDimensions();
   const [languageOpen, setLanguageOpen] = useState(false);
   const [, setFocusTick] = useState(0);
-  const { decimalSeparator } = useTranslation();
+  const [focused, setFocused] = useState(true);
+  const lastSuggestionRef = useRef<string | null>(null);
+  const { t, decimalSeparator } = useTranslation();
   const calc = useCalculator(decimalSeparator);
   const loadHistory = useHistoryStore((state) => state.load);
   const { theme, mode } = useTheme();
   const modern = theme !== 'xen';
+  const slots = useHomePrefs((state) => state.slots);
+  const hiddenSections = useHomePrefs((state) => state.hiddenSections);
+  const usage = useHomePrefs((state) => state.usage);
+  const dismissedSuggestions = useHomePrefs((state) => state.dismissedSuggestions);
+  const acceptSuggestion = useHomePrefs((state) => state.acceptSuggestion);
+  const dismissSuggestion = useHomePrefs((state) => state.dismissSuggestion);
+  const suggestionId = suggestionFor({ slots, usage, dismissedSuggestions, hiddenSections });
 
   useEffect(() => {
     void loadHistory();
@@ -43,9 +54,34 @@ export default function HomeScreen() {
 
   useFocusEffect(
     useCallback(() => {
+      setFocused(true);
       setFocusTick((tick) => tick + 1);
+      return () => setFocused(false);
     }, []),
   );
+
+  useEffect(() => {
+    if (!focused || !suggestionId || lastSuggestionRef.current === suggestionId) return;
+    const tool = toolDef(suggestionId);
+    if (!tool) return;
+    lastSuggestionRef.current = suggestionId;
+    Alert.alert(
+      t('home.suggestionTitle', { tool: t(tool.labelKey) }),
+      t('home.suggestionBody'),
+      [
+        {
+          text: t('home.suggestionDismiss'),
+          style: 'cancel',
+          onPress: () => dismissSuggestion(suggestionId),
+        },
+        {
+          text: t('home.suggestionAdd'),
+          onPress: () => acceptSuggestion(suggestionId),
+        },
+      ],
+      { cancelable: false },
+    );
+  }, [focused, suggestionId, t, acceptSuggestion, dismissSuggestion]);
 
   const availableW = width;
   const availableH = height - insets.top - insets.bottom;
@@ -75,6 +111,7 @@ export default function HomeScreen() {
           onSettings={() => router.push('/settings')}
           onDonate={() => router.push('/donate')}
           onSelectTool={(route) => router.push(route as never)}
+          onCustomize={() => router.push('/home-customize')}
           topInset={insets.top}
           bottomInset={insets.bottom}
         />
@@ -108,15 +145,17 @@ export default function HomeScreen() {
             }}
           />
 
-          <HexNodes />
-          <PrismDisplay
-            expression={calc.displayExpression}
-            value={calc.display}
-            error={calc.error}
-            onPress={() =>
-              router.push({ pathname: '/calculator', params: { expression: calc.expression } })
-            }
-          />
+          {hiddenSections.includes('primaryTools') ? null : <HexNodes />}
+          {hiddenSections.includes('quickCalc') ? null : (
+            <PrismDisplay
+              expression={calc.displayExpression}
+              value={calc.display}
+              error={calc.error}
+              onPress={() =>
+                router.push({ pathname: '/calculator', params: { expression: calc.expression } })
+              }
+            />
+          )}
           <CalcControls onKey={calc.press} />
           <Keypad onKey={calc.press} separator={decimalSeparator} />
 
@@ -124,6 +163,7 @@ export default function HomeScreen() {
           <HomeFooter
             onAllTools={() => router.push('/tools')}
             onHistory={() => router.push('/history')}
+            onCustomize={() => router.push('/home-customize')}
           />
         </HomeScaleContext.Provider>
       </View>

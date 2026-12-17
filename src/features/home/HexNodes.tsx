@@ -4,53 +4,61 @@ import { Pressable, StyleSheet, Text } from 'react-native';
 
 import { useTranslation } from '@/i18n/useTranslation';
 import { fonts } from '@/theme/fonts';
+import { useHomePrefs } from './homePrefs';
 import { useHomeScale } from './HomeScale';
 import { Icon } from './icons';
-import { NODES } from './layout';
+import { NODE_POSITIONS } from './layout';
+import { toolDef } from './tools';
 
 export function HexNodes() {
   const s = useHomeScale();
   const router = useRouter();
   const { t } = useTranslation();
+  const slots = useHomePrefs((state) => state.slots);
+
+  const nodes = NODE_POSITIONS.map((position, index) => ({
+    position,
+    tool: toolDef(slots[index]),
+  })).filter((node): node is { position: (typeof NODE_POSITIONS)[number]; tool: NonNullable<ReturnType<typeof toolDef>> } => Boolean(node.tool));
 
   return (
     <>
-      {NODES.map((node) => (
+      {nodes.map(({ position, tool }) => (
         <Pressable
-          key={node.id}
-          onPress={() => router.push(node.route as never)}
+          key={tool.id}
+          onPress={() => router.push(tool.route as never)}
           accessibilityRole="button"
-          accessibilityLabel={t(node.labelKey)}
+          accessibilityLabel={t(tool.labelKey)}
           style={({ pressed }) => [
             styles.hit,
             {
-              left: (node.x - 24) * s,
-              top: (node.y - 22) * s,
+              left: (position.x - 24) * s,
+              top: (position.y - 22) * s,
               width: 48 * s,
               height: 44 * s,
               opacity: pressed ? 0.6 : 1,
             },
           ]}
         >
-          <Icon name={node.icon} size={34 * s} color={colors.goldWarm} strokeWidth={1.55} />
+          <Icon name={tool.icon} size={34 * s} color={colors.goldWarm} strokeWidth={1.55} />
         </Pressable>
       ))}
 
-      {NODES.map((node) => (
+      {nodes.map(({ position, tool }) => (
         <Text
-          key={`${node.id}-label`}
+          key={`${tool.id}-label`}
           numberOfLines={1}
           style={[
             styles.label,
             {
-              left: (node.x - 52) * s,
-              top: node.labelTop * s,
+              left: (position.x - 52) * s,
+              top: position.labelTop * s,
               width: 104 * s,
               fontSize: 15 * s,
             },
           ]}
         >
-          {t(node.labelKey)}
+          {t(tool.labelKey)}
         </Text>
       ))}
     </>

@@ -631,6 +631,50 @@ export const HELP_TOPICS: HelpTopic[] = [
     },
   },
   {
+    id: 'home',
+    group: 'general',
+    icon: 'star',
+    titleKey: 'home.customizeTitle',
+    content: {
+      pt: {
+        intro: 'Personalize os atalhos, favoritos e seções da Home.',
+        steps: [
+          'Abra Configurações ou toque em Personalizar na Home.',
+          'Na lista de atalhos, arraste pelo ☰ ou use as setas para reordenar, até 8 atalhos.',
+          'Adicione ferramentas disponíveis ou remova atalhos pela lixeira.',
+          'Marque ferramentas favoritas para aparecerem primeiro no catálogo.',
+          'Desmarque seções que não quiser ver e restaure o padrão quando quiser.',
+        ],
+        example: 'Com 5 usos de uma ferramenta em 14 dias, o app sugere fixá-la; nada é adicionado sem confirmação.',
+        tip: 'A frequência de uso e a organização ficam salvas apenas no aparelho.',
+      },
+      en: {
+        intro: 'Customize the Home shortcuts, favorites and sections.',
+        steps: [
+          'Open Settings or tap Customize on Home.',
+          'In the shortcut list, drag the ☰ or use the arrows to reorder, up to 8 shortcuts.',
+          'Add available tools or remove shortcuts with the trash button.',
+          'Mark favorite tools so they appear first in the catalog.',
+          'Uncheck sections you do not want to see and restore defaults whenever you like.',
+        ],
+        example: 'After 5 uses of a tool in 14 days, the app suggests pinning it; nothing is added without confirmation.',
+        tip: 'Usage frequency and layout are stored on the device only.',
+      },
+      es: {
+        intro: 'Personaliza los atajos, favoritas y secciones de Inicio.',
+        steps: [
+          'Abre Configuración o toca Personalizar en Inicio.',
+          'En la lista de atajos, arrastra desde ☰ o usa las flechas para reordenar, hasta 8 atajos.',
+          'Añade herramientas disponibles o quita atajos con la papelera.',
+          'Marca herramientas favoritas para que aparezcan primero en el catálogo.',
+          'Desmarca secciones que no quieras ver y restaura los predeterminados cuando quieras.',
+        ],
+        example: 'Tras 5 usos de una herramienta en 14 días, la app sugiere fijarla; nada se añade sin confirmación.',
+        tip: 'La frecuencia de uso y la organización se guardan solo en el dispositivo.',
+      },
+    },
+  },
+  {
     id: 'temas',
     group: 'general',
     icon: 'sliders',

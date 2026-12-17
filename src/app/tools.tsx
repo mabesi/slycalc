@@ -3,37 +3,24 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useTheme } from '@/theme/themeStore';
-import { Icon, type IconName } from '@/features/home/icons';
+import { Icon } from '@/features/home/icons';
+import { useHomePrefs } from '@/features/home/homePrefs';
+import { TOOL_DEFS } from '@/features/home/tools';
 import { useTranslation } from '@/i18n/useTranslation';
 import { colors, createThemedStyles, radius, withAlpha, spacing, glow } from '@/theme/tokens';
 import { type } from '@/theme/typography';
-
-interface ToolEntry {
-  id: string;
-  icon: IconName;
-  title: string;
-  description: string;
-  pending?: boolean;
-}
-
-const TOOLS: ToolEntry[] = [
-  { id: 'descontos', icon: 'descontos', title: 'tool.descontos', description: 'help.descontos' },
-  { id: 'comparador', icon: 'comparador', title: 'tool.comparador', description: 'help.comparador' },
-  { id: 'divisao', icon: 'cupom', title: 'tool.divisao', description: 'help.divisao' },
-  { id: 'parcelas', icon: 'parcelas', title: 'tool.parcelas', description: 'help.parcelas' },
-  { id: 'conversores', icon: 'conversores', title: 'tool.conversores', description: 'help.conversores' },
-  { id: 'combustivel', icon: 'combustivel', title: 'tool.combustivel', description: 'help.combustivel' },
-  { id: 'regra3', icon: 'regra3', title: 'tool.regra3', description: 'help.regra3' },
-  { id: 'orcamento', icon: 'orcamento', title: 'tool.orcamento', description: 'help.orcamento' },
-  { id: 'margem', icon: 'margem', title: 'tool.margem', description: 'help.margem' },
-  { id: 'datas', icon: 'datas', title: 'tool.datas', description: 'help.datas' },
-  { id: 'areas', icon: 'areas', title: 'tool.areas', description: 'help.areas' },
-];
 
 export default function ToolsScreen() {
   useTheme();
   const router = useRouter();
   const { t } = useTranslation();
+  const favorites = useHomePrefs((state) => state.favorites);
+  const toggleFavorite = useHomePrefs((state) => state.toggleFavorite);
+
+  const tools = [...TOOL_DEFS].sort(
+    (first, second) =>
+      Number(favorites.includes(second.id)) - Number(favorites.includes(first.id)),
+  );
 
   return (
     <SafeAreaView style={styles.safe}>
@@ -50,33 +37,42 @@ export default function ToolsScreen() {
       </View>
 
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-        {TOOLS.map((tool) => (
-          <Pressable
-            key={tool.id}
-            onPress={() => router.push(`/tool/${tool.id}` as never)}
-            disabled={tool.pending}
-            accessibilityRole="button"
-            accessibilityLabel={t(tool.title)}
-            style={({ pressed }) => [
-              styles.row,
-              tool.pending && styles.rowPending,
-              pressed && { opacity: 0.65 },
-            ]}
-          >
-            <View style={styles.rowIcon}>
-              <Icon name={tool.icon} size={22} color={colors.cyan} strokeWidth={1.6} />
+        {tools.map((tool) => {
+          const favorite = favorites.includes(tool.id);
+          return (
+            <View key={tool.id} style={styles.row}>
+              <Pressable
+                onPress={() => router.push(tool.route as never)}
+                accessibilityRole="button"
+                accessibilityLabel={t(tool.labelKey)}
+                style={({ pressed }) => [styles.rowMain, pressed && { opacity: 0.65 }]}
+              >
+                <View style={styles.rowIcon}>
+                  <Icon name={tool.icon} size={22} color={colors.cyan} strokeWidth={1.6} />
+                </View>
+                <View style={styles.rowBody}>
+                  <Text style={styles.rowTitle}>{t(tool.labelKey)}</Text>
+                  <Text style={styles.rowDescription}>{t(tool.descriptionKey)}</Text>
+                </View>
+                <Text style={styles.chevron}>›</Text>
+              </Pressable>
+              <Pressable
+                onPress={() => toggleFavorite(tool.id)}
+                accessibilityRole="button"
+                accessibilityLabel={t(favorite ? 'tools.favoriteRemove' : 'tools.favoriteAdd')}
+                hitSlop={8}
+                style={({ pressed }) => [styles.star, pressed && { opacity: 0.6 }]}
+              >
+                <Icon
+                  name={favorite ? 'starFilled' : 'star'}
+                  size={20}
+                  color={favorite ? colors.gold : colors.violet}
+                  strokeWidth={1.6}
+                />
+              </Pressable>
             </View>
-            <View style={styles.rowBody}>
-              <Text style={styles.rowTitle}>{t(tool.title)}</Text>
-              <Text style={styles.rowDescription}>{t(tool.description)}</Text>
-            </View>
-            {tool.pending ? (
-              <Text style={styles.badge}>{t('tools.comingSoon')}</Text>
-            ) : (
-              <Text style={styles.chevron}>›</Text>
-            )}
-          </Pressable>
-        ))}
+          );
+        })}
       </ScrollView>
     </SafeAreaView>
   );
@@ -105,13 +101,19 @@ const styles = createThemedStyles(() => StyleSheet.create({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.md,
-    paddingVertical: 14,
-    paddingHorizontal: spacing.sm,
     borderBottomWidth: 1,
     borderBottomColor: withAlpha(colors.violetDeep, 0.22),
   },
-  rowPending: { opacity: 0.55 },
+  rowMain: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    paddingVertical: 14,
+    paddingLeft: spacing.sm,
+    paddingRight: spacing.xs,
+  },
+  star: { paddingHorizontal: spacing.sm, paddingVertical: 14 },
   rowIcon: {
     width: 42,
     height: 42,
@@ -127,14 +129,6 @@ const styles = createThemedStyles(() => StyleSheet.create({
     ...type.bodySmall,
     color: colors.violet,
     marginTop: 3,
-  },
-  badge: {
-    ...type.caption,
-    color: colors.pink,
-    borderWidth: 1,
-    borderColor: withAlpha(colors.pinkDeep, 0.45),
-    paddingHorizontal: 8,
-    paddingVertical: 3,
   },
   chevron: { color: colors.cyan, fontSize: 22 },
 }));

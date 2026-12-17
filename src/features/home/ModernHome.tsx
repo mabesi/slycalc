@@ -11,16 +11,14 @@ import { type } from '@/theme/typography';
 import { formatValue } from './formatValue';
 import { useCalcBridge } from './bridge';
 import { useHistoryStore } from './historyStore';
+import { useHomePrefs, type HomeSection } from './homePrefs';
 import { Icon, type IconName } from './icons';
 import { PulseHeart } from './PulseHeart';
-import { NODES } from './layout';
+import { toolDef } from './tools';
 
 const wordmark = require('../../../assets/images/wordmark.png');
 
 const OPERATORS = ['÷', '×', '−', '+'];
-
-const SQUARE_TOOLS = ['descontos', 'parcelas', 'comparador'];
-const WIDE_TOOLS = ['conversores', 'orcamento', 'regra3', 'combustivel', 'divisao'];
 
 const KEY_ROWS: string[][] = [
   ['7', '8', '9', '÷'],
@@ -84,10 +82,6 @@ function Chunky({ onPress, label, tone = 'cyan', style, faceStyle, children }: C
   );
 }
 
-function toolById(id: string) {
-  return NODES.find((node) => node.id === id);
-}
-
 function IconButton({
   icon,
   label,
@@ -122,7 +116,7 @@ function ToolTile({
   square?: boolean;
 }) {
   const { t } = useTranslation();
-  const tool = toolById(id);
+  const tool = toolDef(id);
   if (!tool) return null;
 
   return (
@@ -155,6 +149,7 @@ interface ModernHomeProps {
   onSettings: () => void;
   onDonate: () => void;
   onSelectTool: (route: string) => void;
+  onCustomize: () => void;
   topInset: number;
   bottomInset: number;
 }
@@ -173,6 +168,7 @@ export function ModernHome({
   onSettings,
   onDonate,
   onSelectTool,
+  onCustomize,
   topInset,
   bottomInset,
 }: ModernHomeProps) {
@@ -181,6 +177,11 @@ export function ModernHome({
   const items = useHistoryStore((state) => state.items);
   const setPending = useCalcBridge((state) => state.setPending);
   const recent = items.slice(0, 3);
+  const slots = useHomePrefs((state) => state.slots);
+  const hiddenSections = useHomePrefs((state) => state.hiddenSections);
+  const hide = (section: HomeSection) => hiddenSections.includes(section);
+  const squareTools = slots.slice(0, 3);
+  const wideTools = slots.slice(3, 8);
 
   return (
     <ScrollView
@@ -230,24 +231,26 @@ export function ModernHome({
         </View>
       </View>
 
-      <Chunky
-        onPress={onCalculator}
-        label={t('home.quickCalc')}
-        tone="cyan"
-        style={styles.displayShell}
-        faceStyle={[styles.displayFace, error ? styles.displayError : null]}
-      >
-        <View style={styles.displayTop}>
-          <Text style={styles.displayLabel}>{t('home.quickCalc')}</Text>
-          <Text style={styles.calcLink}>{t('home.openCalc')} ›</Text>
-        </View>
-        <Text numberOfLines={1} style={styles.displayExpression}>
-          {expression ? expression : t('home.quickHint')}
-        </Text>
-        <Text numberOfLines={1} adjustsFontSizeToFit style={styles.displayValue}>
-          {display}
-        </Text>
-      </Chunky>
+      {hide('quickCalc') ? null : (
+        <Chunky
+          onPress={onCalculator}
+          label={t('home.quickCalc')}
+          tone="cyan"
+          style={styles.displayShell}
+          faceStyle={[styles.displayFace, error ? styles.displayError : null]}
+        >
+          <View style={styles.displayTop}>
+            <Text style={styles.displayLabel}>{t('home.quickCalc')}</Text>
+            <Text style={styles.calcLink}>{t('home.openCalc')} ›</Text>
+          </View>
+          <Text numberOfLines={1} style={styles.displayExpression}>
+            {expression ? expression : t('home.quickHint')}
+          </Text>
+          <Text numberOfLines={1} adjustsFontSizeToFit style={styles.displayValue}>
+            {display}
+          </Text>
+        </Chunky>
+      )}
 
       <View style={styles.controls}>
         {['C', '%', '⌫'].map((key) => (
@@ -269,19 +272,21 @@ export function ModernHome({
       </View>
 
       <View style={styles.padArea}>
-        <View style={styles.squareColumn}>
-          {SQUARE_TOOLS.map((id) => (
-            <ToolTile
-              key={id}
-              id={id}
-              square
-              onPress={() => {
-                const tool = toolById(id);
-                if (tool) onSelectTool(tool.route);
-              }}
-            />
-          ))}
-        </View>
+        {hide('primaryTools') || squareTools.length === 0 ? null : (
+          <View style={styles.squareColumn}>
+            {squareTools.map((id) => (
+              <ToolTile
+                key={id}
+                id={id}
+                square
+                onPress={() => {
+                  const tool = toolDef(id);
+                  if (tool) onSelectTool(tool.route);
+                }}
+              />
+            ))}
+          </View>
+        )}
 
         <View style={styles.pad}>
           {KEY_ROWS.map((row) => (
@@ -317,37 +322,61 @@ export function ModernHome({
         </View>
       </View>
 
-      <View style={styles.grid}>
-        {WIDE_TOOLS.map((id) => (
-          <ToolTile
-            key={id}
-            id={id}
-            onPress={() => {
-              const tool = toolById(id);
-              if (tool) onSelectTool(tool.route);
-            }}
-          />
-        ))}
-        <Chunky
-          onPress={onAllTools}
-          label={t('home.allTools')}
-          tone="cyan"
-          style={styles.wideShell}
-          faceStyle={styles.wideFace}
-        >
-          <Icon name="sliders" size={20} color={colors.cyan} strokeWidth={1.6} />
-          <Text numberOfLines={2} style={styles.wideLabel}>
-            {t('home.allTools')}
-          </Text>
-        </Chunky>
-      </View>
+      {hide('primaryTools') ? null : (
+        <View style={styles.shortcutsHeader}>
+          <Text style={styles.sectionLabel}>{t('home.shortcuts')}</Text>
+          <Pressable onPress={onCustomize} hitSlop={8}>
+            <Text style={styles.displayLink}>{t('home.customize')}</Text>
+          </Pressable>
+        </View>
+      )}
 
+      {!hide('primaryTools') || !hide('allTools') ? (
+        <View style={styles.grid}>
+          {hide('primaryTools')
+            ? null
+            : wideTools.map((id) => (
+                <ToolTile
+                  key={id}
+                  id={id}
+                  onPress={() => {
+                    const tool = toolDef(id);
+                    if (tool) onSelectTool(tool.route);
+                  }}
+                />
+              ))}
+          {hide('allTools') ? null : (
+            <Chunky
+              onPress={onAllTools}
+              label={t('home.allTools')}
+              tone="cyan"
+              style={[
+                styles.wideShell,
+                (hide('primaryTools') || wideTools.length === 0) && styles.wideShellFull,
+              ]}
+              faceStyle={styles.wideFace}
+            >
+              <Icon name="sliders" size={20} color={colors.cyan} strokeWidth={1.6} />
+              <Text numberOfLines={2} style={styles.wideLabel}>
+                {t('home.allTools')}
+              </Text>
+            </Chunky>
+          )}
+        </View>
+      ) : null}
+
+      {hide('recent') ? null : (
       <View style={styles.recentCard}>
         <View style={styles.recentHeader}>
           <Text style={styles.sectionLabel}>{t('home.recent')}</Text>
-          <Pressable onPress={onHistory} hitSlop={8}>
-            <Text style={styles.displayLink}>{t('home.viewHistory')}</Text>
-          </Pressable>
+          <View style={styles.recentLinks}>
+            <Pressable onPress={onCustomize} hitSlop={8}>
+              <Text style={styles.displayLink}>{t('home.customize')}</Text>
+            </Pressable>
+            <Pressable onPress={onHistory} hitSlop={8}>
+              <Text style={styles.displayLink}>{t('home.viewHistory')}</Text>
+            </Pressable>
+          </View>
         </View>
 
         {recent.length === 0 ? (
@@ -371,6 +400,7 @@ export function ModernHome({
           ))
         )}
       </View>
+      )}
     </ScrollView>
   );
 }
@@ -413,6 +443,13 @@ const styles = createThemedStyles(() =>
     displayTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
     displayLabel: { ...type.sectionLabel, color: colors.cyan },
     displayLink: { ...type.caption, color: colors.textSecondary },
+    shortcutsHeader: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      marginTop: 2,
+    },
+    recentLinks: { flexDirection: 'row', alignItems: 'center', gap: 14 },
     calcLink: { ...type.caption, fontSize: 13, color: colors.textSecondary },
     displayExpression: { ...type.formula, color: colors.cyanSoft, marginTop: 6, minHeight: 22 },
     displayValue: {
@@ -453,6 +490,7 @@ const styles = createThemedStyles(() =>
     equalsLabel: { color: colors.accentBright },
     grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
     wideShell: { width: '48%', minHeight: 54, padding: 3 },
+    wideShellFull: { width: '100%' },
     wideFace: {
       flex: 1,
       flexDirection: 'row',

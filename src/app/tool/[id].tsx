@@ -1,7 +1,9 @@
 import { useLocalSearchParams } from 'expo-router';
+import { useEffect } from 'react';
 
 import { useTheme } from '@/theme/themeStore';
 import { PlaceholderScreen } from '@/features/common/PlaceholderScreen';
+import { useHomePrefs } from '@/features/home/homePrefs';
 import { ComparadorScreen } from '@/features/tools/ComparadorScreen';
 import { ConversorScreen } from '@/features/tools/ConversorScreen';
 import { AreasScreen } from '@/features/tools/AreasScreen';
@@ -30,6 +32,11 @@ export default function ToolRoute() {
   useTheme();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { t } = useTranslation();
+  const recordUsage = useHomePrefs((state) => state.recordUsage);
+
+  useEffect(() => {
+    if (id) recordUsage(id);
+  }, [id, recordUsage]);
 
   if (id === 'descontos') return <DescontosScreen />;
   if (id === 'comparador') return <ComparadorScreen />;

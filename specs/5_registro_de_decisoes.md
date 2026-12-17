@@ -802,6 +802,25 @@
   - O AAB de produção precisou ser regerado com a correção.
   - O teste no emulador mostrou “Ad unavailable” na tela Apoiar (sem Play Services/mensagem UMP), sem crash do app.
 
+## D61 — Personalização da Home
+
+- **Data:** 16/12/2026
+- **Contexto:** D04 e HOME-001..008 previam atalhos personalizáveis, favoritos, seções ocultáveis, uso local e sugestões; a funcionalidade não havia sido implementada e o produto não encontrava onde reorganizar os botões.
+- **Decisão:**
+  - Store persistido `slycalc.home`: até 8 atalhos, favoritos, seções ocultas, frequência de uso por ferramenta e sugestões dispensadas.
+  - Tela `/home-customize` acessível em Configurações → Aparência → **Personalizar Home** e pelos links **Personalizar** na Home (Xen e Modern/Ember/Orchid).
+  - Slots reordenados por arrastar pelo ☰ (`PanResponder`) e por setas ↑/↓ acessíveis; remoção pela lixeira; adição de ferramentas disponíveis até o limite de 8.
+  - No layout Modern, os três primeiros slots viram atalhos quadrados e os demais, retangulares.
+  - Favoritos podem ser alternados na própria tela e no catálogo de ferramentas, que passa a listar favoritos primeiro.
+  - Seções ocultáveis: cálculo rápido (visor), atalhos, todas as ferramentas, últimos cálculos e sugestões.
+  - A abertura de uma ferramenta registra uso; com ≥ 5 usos em 14 dias fora dos slots, aparece uma sugestão com **Fixar** e **Agora não** (alerta na Home e card na personalização), nunca aplicada automaticamente.
+  - **Restaurar padrão** limpa atalhos, seções, favoritos, uso e sugestões.
+  - Os slots padrão seguem a lista da especificação; as posições hexagonais do Xen foram reordenadas para o layout de fábrica continuar igual.
+- **Consequências:**
+  - HOME-001..008 atendidos; HOME-009 e HOME-010 já funcionavam.
+  - A organização vale para os quatro temas, sem alterar dados ou cálculos.
+  - Organização e uso ficam locais e não entram no backup JSON (apenas histórico e preferências de idioma/moeda continuam no backup).
+
 ## Decisões técnicas tomadas por consequência (não entrevistadas)
 
 | ID | Decisão | Justificativa |

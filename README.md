@@ -29,6 +29,7 @@
 - **Câmbio online opcional** com cache de 12 h, origem/data e fallback de provedor.
 - **Doação por link externo**, sem pagamento in-app; o coração da Home pulsa em intervalos aleatórios.
 - **Quatro temas** (Neon Xen, Modern, Ember e Orchid), cada um com modo escuro, claro e a opção de seguir o sistema.
+- **Home personalizável**: até 8 atalhos reordenáveis por arrastar, ferramentas favoritas no topo do catálogo, seções ocultáveis, sugestões por uso (≥ 5 usos em 14 dias) e restauração do padrão.
 - **Anúncio recompensado** opcional somente na tela de doação, sempre não personalizado.
 
 ## 🛠️ Tecnologias

@@ -349,6 +349,15 @@ export default function SettingsScreen() {
           selected={mode}
           onSelect={(value) => setMode(value as ThemeModePreference)}
         />
+        <Pressable
+          onPress={() => router.push('/home-customize')}
+          accessibilityRole="button"
+          accessibilityLabel={t('settings.customizeHome')}
+          style={({ pressed }) => [styles.row, styles.rowAction, pressed && { opacity: 0.6 }]}
+        >
+          <Text style={styles.rowLabel}>{t('settings.customizeHome')}</Text>
+          <Text style={styles.chevron}>›</Text>
+        </Pressable>
         <Text style={styles.section}>{t('settings.currency')}</Text>
         <Chips
           neon

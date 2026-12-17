@@ -6,43 +6,57 @@ import { fonts } from '@/theme/fonts';
 import { useCalcBridge } from './bridge';
 import { useHistoryStore } from './historyStore';
 import { formatValue } from './formatValue';
+import { useHomePrefs } from './homePrefs';
 import { useHomeScale } from './HomeScale';
 import { Icon } from './icons';
 
 interface HomeFooterProps {
   onAllTools: () => void;
   onHistory: () => void;
+  onCustomize: () => void;
 }
 
-export function HomeFooter({ onAllTools, onHistory }: HomeFooterProps) {
+export function HomeFooter({ onAllTools, onHistory, onCustomize }: HomeFooterProps) {
   const s = useHomeScale();
   const { t, decimalSeparator } = useTranslation();
   const items = useHistoryStore((state) => state.items);
   const recent = items.slice(0, 2);
+  const hiddenSections = useHomePrefs((state) => state.hiddenSections);
+  const showAllTools = !hiddenSections.includes('allTools');
+  const showRecent = !hiddenSections.includes('recent');
   const setPending = useCalcBridge((state) => state.setPending);
 
   return (
     <View style={[styles.footer, { left: 16 * s, right: 16 * s, bottom: 14 * s }]}>
-      <Pressable
-        onPress={onAllTools}
-        accessibilityRole="button"
-        style={({ pressed }) => [
-          styles.allTools,
-          { height: 52 * s, borderRadius: 12 * s, opacity: pressed ? 0.8 : 1 },
-        ]}
-      >
-        <Text style={[styles.allToolsLabel, { fontSize: 22 * s }]}>{t('home.allTools')}</Text>
-        <Text style={[styles.chevron, { fontSize: 21 * s }]}>›</Text>
-      </Pressable>
-
-      <View style={[styles.recentHeader, { marginTop: 14 * s }]}>
-        <Text style={[styles.sectionLabel, { fontSize: 12 * s }]}>{t('home.recent')}</Text>
-        <Pressable onPress={onHistory} hitSlop={8}>
-          <Text style={[styles.link, { fontSize: 11 * s }]}>{t('home.viewHistory')}</Text>
+      {showAllTools ? (
+        <Pressable
+          onPress={onAllTools}
+          accessibilityRole="button"
+          style={({ pressed }) => [
+            styles.allTools,
+            { height: 52 * s, borderRadius: 12 * s, opacity: pressed ? 0.8 : 1 },
+          ]}
+        >
+          <Text style={[styles.allToolsLabel, { fontSize: 22 * s }]}>{t('home.allTools')}</Text>
+          <Text style={[styles.chevron, { fontSize: 21 * s }]}>›</Text>
         </Pressable>
-      </View>
+      ) : null}
 
-      {recent.length > 0 ? (
+      {showRecent ? (
+        <>
+          <View style={[styles.recentHeader, { marginTop: (showAllTools ? 14 : 0) * s }]}>
+            <Text style={[styles.sectionLabel, { fontSize: 12 * s }]}>{t('home.recent')}</Text>
+            <View style={[styles.links, { gap: 12 * s }]}>
+              <Pressable onPress={onCustomize} hitSlop={8}>
+                <Text style={[styles.link, { fontSize: 11 * s }]}>{t('home.customize')}</Text>
+              </Pressable>
+              <Pressable onPress={onHistory} hitSlop={8}>
+                <Text style={[styles.link, { fontSize: 11 * s }]}>{t('home.viewHistory')}</Text>
+              </Pressable>
+            </View>
+          </View>
+
+          {recent.length > 0 ? (
         <View style={[styles.chips, { marginTop: 8 * s, gap: 8 * s }]}>
           {recent.map((item) => (
             <Pressable
@@ -71,6 +85,8 @@ export function HomeFooter({ onAllTools, onHistory }: HomeFooterProps) {
           <Text style={[styles.emptyHint, { fontSize: 10.5 * s }]}>{t('home.recentHint')}</Text>
         </View>
       )}
+        </>
+      ) : null}
     </View>
   );
 }
@@ -96,6 +112,7 @@ const styles = createThemedStyles(() => StyleSheet.create({
   },
   chevron: { color: colors.cyan, fontFamily: fonts.ui },
   recentHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  links: { flexDirection: 'row', alignItems: 'center' },
   sectionLabel: {
     fontFamily: fonts.mono,
     color: colors.cyan,
