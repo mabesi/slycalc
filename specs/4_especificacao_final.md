@@ -472,11 +472,11 @@ Cache de dados externos **não** entra no backup por padrão.
 | HIST-004 | Favoritar e desafixar. |
 | HIST-005 | Excluir individualmente. |
 | HIST-006 | Selecionar múltiplos e excluir em lote. |
-| HIST-007 | Reabrir cálculo preenchido na ferramenta de origem. *(Parcial: reutiliza a expressão na calculadora da Home; não repreenche os campos da ferramenta.)* |
+| HIST-007 | Reabrir cálculo preenchido na ferramenta de origem. *(D64: snapshot do rascunho.)* |
 | HIST-008 | Copiar e compartilhar resultado. |
 | HIST-009 | Exportar CSV, TXT e PDF. *(PDF em D50.)* |
 | HIST-010 | Limpar tudo preservando favoritos, com confirmação. |
-| HIST-011 | Ordenar por recentes ou por favoritos. |
+| HIST-011 | Ordenar por recentes ou por favoritos. *(D64: alternância Recentes/Favoritos primeiro.)* |
 
 ---
 

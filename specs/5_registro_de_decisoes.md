@@ -852,6 +852,20 @@
   - Escolhas manuais de Escuro/Claro continuam vencendo o sistema.
   - O APK/AAB precisam ser regerados para incluir o recurso nativo corrigido.
 
+## D64 — Reabrir cálculo na ferramenta e ordenação do histórico
+
+- **Data:** 18/12/2026
+- **Contexto:** das pendências registradas em D62, faltavam HIST-007 (reabrir o cálculo preenchido na ferramenta de origem) e HIST-011 (ordenar por recentes ou favoritos).
+- **Decisão:**
+  - A tabela `calculations` ganhou a coluna `payload TEXT` (migração `ALTER TABLE`).
+  - Ao salvar um cálculo de ferramenta, `historyStore.add` guarda um snapshot JSON do rascunho atual via `snapshotToolDraft`; o backup, a importação e o merge também carregam `payload` (limite de 20.000 caracteres).
+  - Ao tocar em uma linha do histórico com `toolId` e `payload`, `restoreToolDraft` valida campo a campo (modos, enums, arrays e limites) e aplica o rascunho no `useToolDraft`; a tela navega para `/tool/<id>`. Registros antigos sem payload continuam abrindo a expressão na calculadora da Home.
+  - O filtro do histórico ganhou o botão **Recentes / Favoritos primeiro**, que ordena favoritos no topo mantendo a ordem cronológica dentro de cada grupo.
+- **Consequências:**
+  - HIST-007 e HIST-011 atendidos; dados antigos permanecem compatíveis.
+  - O payload é validado antes de ser restaurado, evitando estados inválidos vindos de backup editado.
+  - O backup continua com checksum cobrindo o novo campo.
+
 ## Decisões técnicas tomadas por consequência (não entrevistadas)
 
 | ID | Decisão | Justificativa |

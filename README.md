@@ -22,7 +22,7 @@
 - **Margem** com custo/preço, custo/margem e preço/margem.
 - **Datas** com diferença, soma/subtração de períodos e idade.
 - **Áreas** para retângulo, círculo e triângulo, com vãos, tinta e piso.
-- **Histórico** em SQLite, com busca, favoritos, filtros por categoria/ferramenta, seleção múltipla, reutilização, exclusão, limite configurável (padrão 2.000, preservando favoritos) e exportação CSV/TXT/PDF.
+- **Histórico** em SQLite, com busca, favoritos, filtros por categoria/ferramenta, seleção múltipla, reabertura preenchida na ferramenta de origem, ordenação por recentes/favoritos, exclusão, limite configurável (padrão 2.000, preservando favoritos) e exportação CSV/TXT/PDF.
 - **Backup JSON** com escolha de categorias (histórico, favoritos, preferências), checksum SHA-256 e importação por mesclar ou substituir.
 - **Catálogo de ferramentas** com busca, 5 categorias e favoritos no topo.
 - **Ajuda em accordion** com conteúdo didático em português, inglês e espanhol.

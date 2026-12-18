@@ -498,6 +498,9 @@ const pt = {
   'history.toolHistory': 'Histórico da ferramenta',
   'settings.historyLimit': 'Limite do histórico',
   'settings.historyLimitHint': 'Acima do limite, os cálculos mais antigos não favoritos são descartados.',
+  'history.sortRecent': 'Recentes',
+  'history.sortFavorites': 'Favoritos primeiro',
+  'history.sortToggle': 'Alternar ordenação',
 };
 
 export default pt;

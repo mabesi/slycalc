@@ -9,12 +9,14 @@ export interface CalculationRow {
   occurredAt: number | null;
   isFavorite: boolean;
   toolId: string | null;
+  payload: string | null;
 }
 
 export interface CalculationMeta {
   place?: string;
   occurredAt?: number;
   toolId?: string;
+  payload?: string;
 }
 
 let database: Promise<SQLite.SQLiteDatabase> | null = null;
@@ -31,7 +33,8 @@ async function getDatabase(): Promise<SQLite.SQLiteDatabase> {
           result TEXT NOT NULL,
           created_at INTEGER NOT NULL,
           is_favorite INTEGER NOT NULL DEFAULT 0,
-          tool_id TEXT
+          tool_id TEXT,
+          payload TEXT
         );
         CREATE INDEX IF NOT EXISTS idx_calculations_created ON calculations(created_at DESC);
       `);
@@ -52,6 +55,9 @@ async function getDatabase(): Promise<SQLite.SQLiteDatabase> {
       if (!names.has('tool_id')) {
         await db.execAsync('ALTER TABLE calculations ADD COLUMN tool_id TEXT');
       }
+      if (!names.has('payload')) {
+        await db.execAsync('ALTER TABLE calculations ADD COLUMN payload TEXT');
+      }
 
       return db;
     })();
@@ -70,8 +76,9 @@ export async function listCalculations(limit = 50): Promise<CalculationRow[]> {
     occurred_at: number | null;
     is_favorite: number;
     tool_id: string | null;
+    payload: string | null;
   }>(
-    'SELECT id, expression, result, created_at, place, occurred_at, is_favorite, tool_id FROM calculations ORDER BY created_at DESC LIMIT ?',
+    'SELECT id, expression, result, created_at, place, occurred_at, is_favorite, tool_id, payload FROM calculations ORDER BY created_at DESC LIMIT ?',
     limit,
   );
 
@@ -84,6 +91,7 @@ export async function listCalculations(limit = 50): Promise<CalculationRow[]> {
     occurredAt: row.occurred_at,
     isFavorite: row.is_favorite === 1,
     toolId: row.tool_id,
+    payload: row.payload,
   }));
 }
 
@@ -97,14 +105,16 @@ export async function addCalculation(
   const place = meta.place ?? null;
   const occurredAt = meta.occurredAt ?? null;
   const toolId = meta.toolId ?? null;
+  const payload = meta.payload ?? null;
   const inserted = await db.runAsync(
-    'INSERT INTO calculations (expression, result, created_at, place, occurred_at, tool_id) VALUES (?, ?, ?, ?, ?, ?)',
+    'INSERT INTO calculations (expression, result, created_at, place, occurred_at, tool_id, payload) VALUES (?, ?, ?, ?, ?, ?, ?)',
     expression,
     result,
     createdAt,
     place,
     occurredAt,
     toolId,
+    payload,
   );
 
   return {
@@ -116,6 +126,7 @@ export async function addCalculation(
     occurredAt,
     isFavorite: false,
     toolId,
+    payload,
   };
 }
 
@@ -174,6 +185,7 @@ export interface BackupCalculationRow {
   occurredAt: number | null;
   isFavorite: boolean;
   toolId: string | null;
+  payload: string | null;
 }
 
 async function insertBackupRows(
@@ -182,7 +194,7 @@ async function insertBackupRows(
 ): Promise<void> {
   for (const row of rows) {
     await db.runAsync(
-      'INSERT INTO calculations (expression, result, created_at, place, occurred_at, is_favorite, tool_id) VALUES (?, ?, ?, ?, ?, ?, ?)',
+      'INSERT INTO calculations (expression, result, created_at, place, occurred_at, is_favorite, tool_id, payload) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
       row.expression,
       row.result,
       row.createdAt,
@@ -190,6 +202,7 @@ async function insertBackupRows(
       row.occurredAt,
       row.isFavorite ? 1 : 0,
       row.toolId,
+      row.payload ?? null,
     );
   }
 }
@@ -217,7 +230,7 @@ export async function mergeCalculations(rows: BackupCalculationRow[]): Promise<v
       if (keys.has(key)) continue;
       keys.add(key);
       await db.runAsync(
-        'INSERT INTO calculations (expression, result, created_at, place, occurred_at, is_favorite, tool_id) VALUES (?, ?, ?, ?, ?, ?, ?)',
+        'INSERT INTO calculations (expression, result, created_at, place, occurred_at, is_favorite, tool_id, payload) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
         row.expression,
         row.result,
         row.createdAt,
@@ -225,6 +238,7 @@ export async function mergeCalculations(rows: BackupCalculationRow[]): Promise<v
         row.occurredAt,
         row.isFavorite ? 1 : 0,
         row.toolId,
+        row.payload ?? null,
       );
     }
   });

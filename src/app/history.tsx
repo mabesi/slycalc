@@ -12,6 +12,8 @@ import {
 } from '@/features/history/categories';
 import { useCalcBridge } from '@/features/home/bridge';
 import { toolDef } from '@/features/home/tools';
+import { restoreToolDraft } from '@/features/tools/draftStore';
+import type { RecentCalculation } from '@/features/home/historyStore';
 import { useHistoryStore } from '@/features/home/historyStore';
 import { formatValue } from '@/features/home/formatValue';
 import { Chips } from '@/features/tools/components';
@@ -35,6 +37,7 @@ export default function HistoryScreen() {
   const [query, setQuery] = useState('');
   const initialTool = params.tool && toolDef(params.tool) ? params.tool : null;
   const [filter, setFilter] = useState<'all' | 'favorites'>('all');
+  const [favoriteFirst, setFavoriteFirst] = useState(false);
   const [categoryFilter, setCategoryFilter] = useState<'all' | HistoryCategory>(
     () => categoryForTool(initialTool) ?? 'all',
   );
@@ -44,22 +47,30 @@ export default function HistoryScreen() {
 
   const filtered = useMemo(() => {
     const term = query.trim().toLowerCase();
-    return items.filter((item) => {
+    const result = items.filter((item) => {
       if (filter === 'favorites' && !item.isFavorite) return false;
       if (categoryFilter !== 'all' && categoryForTool(item.toolId) !== categoryFilter) {
         return false;
       }
       if (toolFilter && item.toolId !== toolFilter) return false;
       if (!term) return true;
-      return [item.label, item.value, item.place ?? '']
+      const tool = toolDef(item.toolId);
+      return [item.label, item.value, item.place ?? '', tool ? t(tool.labelKey) : '']
         .join(' ')
         .toLowerCase()
         .includes(term);
     });
-  }, [items, query, filter, categoryFilter, toolFilter]);
+    return favoriteFirst
+      ? [...result].sort((first, second) => Number(second.isFavorite) - Number(first.isFavorite))
+      : result;
+  }, [items, query, filter, categoryFilter, toolFilter, favoriteFirst, t]);
 
-  const restore = (expression: string) => {
-    setPending(expression);
+  const restore = (item: RecentCalculation) => {
+    if (item.toolId && item.payload && restoreToolDraft(item.toolId, item.payload)) {
+      router.replace(`/tool/${item.toolId}` as never);
+      return;
+    }
+    setPending(item.label);
     router.back();
   };
 
@@ -232,6 +243,19 @@ export default function HistoryScreen() {
             selected={filter}
             onSelect={(value) => setFilter(value as 'all' | 'favorites')}
           />
+          {filter === 'all' ? (
+            <Pressable
+              onPress={() => setFavoriteFirst((value) => !value)}
+              accessibilityRole="button"
+              accessibilityLabel={t('history.sortToggle')}
+              accessibilityState={{ selected: favoriteFirst }}
+              style={({ pressed }) => [styles.sortButton, pressed && { opacity: 0.65 }]}
+            >
+              <Text style={styles.sortLabel}>
+                {favoriteFirst ? t('history.sortFavorites') : t('history.sortRecent')}
+              </Text>
+            </Pressable>
+          ) : null}
         </View>
       ) : null}
 
@@ -307,7 +331,7 @@ export default function HistoryScreen() {
             <View style={[styles.row, selecting && selected.has(item.id) && styles.rowSelected]}>
               <Pressable
                 onPress={() =>
-                  selecting ? toggleSelection(item.id) : restore(item.label)
+                  selecting ? toggleSelection(item.id) : restore(item)
                 }
                 accessibilityRole="button"
                 accessibilityLabel={
@@ -415,7 +439,21 @@ const styles = createThemedStyles(() => StyleSheet.create({
     paddingVertical: spacing.sm,
   },
   searchClear: { color: colors.pink, fontSize: 22 },
-  filterRow: { marginTop: spacing.sm },
+  filterRow: {
+    marginTop: spacing.sm,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: spacing.sm,
+  },
+  sortButton: {
+    paddingHorizontal: spacing.sm,
+    paddingVertical: 6,
+    borderWidth: 1,
+    borderColor: withAlpha(colors.cyan, 0.5),
+    borderRadius: radius.sm,
+  },
+  sortLabel: { ...type.caption, color: colors.cyan },
   selectButton: { paddingVertical: 6, paddingHorizontal: 4 },
   selectLabel: { ...type.controlLabel, color: colors.cyan },
   selectionBar: {

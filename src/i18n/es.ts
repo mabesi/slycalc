@@ -501,6 +501,9 @@ const es: Record<TranslationKey, string> = {
   'history.toolHistory': 'Historial de la herramienta',
   'settings.historyLimit': 'Límite del historial',
   'settings.historyLimitHint': 'Por encima del límite, se descartan los cálculos más antiguos no favoritos.',
+  'history.sortRecent': 'Recientes',
+  'history.sortFavorites': 'Favoritas primero',
+  'history.sortToggle': 'Alternar ordenación',
 };
 
 export default es;

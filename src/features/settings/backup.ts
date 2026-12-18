@@ -11,6 +11,7 @@ const MAX_CALCULATIONS = 10000;
 const MAX_TEXT = 500;
 const MAX_PLACE = 300;
 const MAX_DEPTH = 32;
+const MAX_PAYLOAD = 20000;
 
 export interface BackupOptions {
   history: boolean;
@@ -80,6 +81,7 @@ export async function buildBackup(
       occurredAt: row.occurredAt,
       isFavorite: options.favorites ? row.isFavorite : false,
       toolId: row.toolId,
+      payload: row.payload,
     })),
     preferences: options.preferences
       ? {
@@ -114,6 +116,9 @@ function parseCalculation(value: unknown): BackupCalculationRow {
   if (typeof row.place === 'string' && row.place.length > MAX_PLACE) {
     throw new Error('Place too large');
   }
+  if (typeof row.payload === 'string' && row.payload.length > MAX_PAYLOAD) {
+    throw new Error('Payload too large');
+  }
   return {
     expression: row.expression,
     result: row.result,
@@ -125,6 +130,7 @@ function parseCalculation(value: unknown): BackupCalculationRow {
         : null,
     isFavorite: row.isFavorite === true,
     toolId: typeof row.toolId === 'string' ? row.toolId : null,
+    payload: typeof row.payload === 'string' ? row.payload : null,
   };
 }
 

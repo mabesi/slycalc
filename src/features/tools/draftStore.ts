@@ -342,3 +342,228 @@ export const useToolDraft = create<DraftState>((set) => ({
     })),
   clearAreas: () => set({ areas: { ...AREAS_INITIAL, openings: [] } }),
 }));
+
+type DraftKey =
+  | 'descontos'
+  | 'comparador'
+  | 'divisao'
+  | 'parcelas'
+  | 'conversor'
+  | 'regra3'
+  | 'gas'
+  | 'orcamento'
+  | 'margem'
+  | 'datas'
+  | 'areas';
+
+const TOOL_DRAFT_KEYS: Record<string, DraftKey> = {
+  descontos: 'descontos',
+  comparador: 'comparador',
+  divisao: 'divisao',
+  parcelas: 'parcelas',
+  conversores: 'conversor',
+  combustivel: 'gas',
+  regra3: 'regra3',
+  orcamento: 'orcamento',
+  margem: 'margem',
+  datas: 'datas',
+  areas: 'areas',
+};
+
+type RawDraft = Record<string, unknown>;
+
+function isRecord(value: unknown): value is RawDraft {
+  return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+}
+
+function text(value: unknown, fallback = ''): string {
+  return typeof value === 'string' ? value : fallback;
+}
+
+function flag(value: unknown, fallback = false): boolean {
+  return typeof value === 'boolean' ? value : fallback;
+}
+
+function option<T extends string>(value: unknown, allowed: readonly T[], fallback: T): T {
+  return typeof value === 'string' && (allowed as readonly string[]).includes(value)
+    ? (value as T)
+    : fallback;
+}
+
+function sanitizeDraft(key: DraftKey, raw: RawDraft): unknown {
+  switch (key) {
+    case 'descontos':
+      return {
+        mode: option(raw.mode, ['parte', 'desconto', 'acrescimo', 'variacao', 'sucessivos'] as const, 'desconto'),
+        base: text(raw.base),
+        percent: text(raw.percent),
+        percentB: text(raw.percentB),
+        from: text(raw.from),
+        to: text(raw.to),
+      };
+    case 'comparador': {
+      const units = ['g', 'kg', 'ml', 'L', 'un', 'doses', 'm', 'm2'] as const;
+      const list = Array.isArray(raw.products)
+        ? raw.products
+        : Array.isArray(raw)
+          ? raw
+          : null;
+      const source = list ?? (Array.isArray(raw) ? raw : []);
+      const items = source
+        .filter(isRecord)
+        .slice(0, 10)
+        .map((item) => ({
+          price: text(item.price),
+          quantity: text(item.quantity),
+          unit: option(item.unit, units, 'kg'),
+        }));
+      return items.length >= 2 ? items : COMPARADOR_INITIAL;
+    }
+    case 'divisao':
+      return {
+        total: text(raw.total),
+        people: text(raw.people),
+        tip: text(raw.tip, '0'),
+        entries: text(raw.entries),
+        cover: text(raw.cover),
+        other: text(raw.other),
+        parts: Array.isArray(raw.parts)
+          ? raw.parts.filter((part): part is string => typeof part === 'string').slice(0, 50)
+          : [],
+        place: text(raw.place),
+        datetime: text(raw.datetime),
+      };
+    case 'parcelas':
+      return {
+        mode: option(raw.mode, ['simple', 'price'] as const, 'simple'),
+        amount: text(raw.amount),
+        installments: text(raw.installments),
+        rate: text(raw.rate),
+      };
+    case 'conversor': {
+      const categories = [
+        'length',
+        'mass',
+        'volume',
+        'area',
+        'temperature',
+        'speed',
+        'time',
+        'cooking',
+        'currency',
+      ] as const;
+      const category = option(raw.category, categories, 'length');
+      const definition = getCategory(category);
+      const from = definition.units.some((unit) => unit.id === raw.from)
+        ? text(raw.from)
+        : (definition.units[0]?.id ?? '');
+      const to = definition.units.some((unit) => unit.id === raw.to)
+        ? text(raw.to)
+        : (definition.units[1]?.id ?? from);
+      return { category, from, to, value: text(raw.value), rate: text(raw.rate) };
+    }
+    case 'regra3':
+      return {
+        mode: option(raw.mode, ['direct', 'inverse'] as const, 'direct'),
+        a: text(raw.a),
+        b: text(raw.b),
+        c: text(raw.c),
+      };
+    case 'gas':
+      return {
+        fuel: option(raw.fuel, ['gas', 'ethanol', 'diesel', 'flex'] as const, 'gas'),
+        gasShare: text(raw.gasShare, '100'),
+        distance: text(raw.distance),
+        consumption: text(raw.consumption),
+        price: text(raw.price),
+        ethanol: text(raw.ethanol),
+        toll: text(raw.toll),
+        people: text(raw.people, '1'),
+        roundTrip: flag(raw.roundTrip),
+      };
+    case 'orcamento': {
+      const incomes = (Array.isArray(raw.incomes) ? raw.incomes : [])
+        .filter(isRecord)
+        .slice(0, 50)
+        .map((income) => ({ description: text(income.description), amount: text(income.amount) }));
+      const expenses = (Array.isArray(raw.expenses) ? raw.expenses : [])
+        .filter(isRecord)
+        .slice(0, 100)
+        .map((expense) => ({
+          description: text(expense.description),
+          amount: text(expense.amount),
+          category: text(expense.category, 'food'),
+        }));
+      return {
+        incomes: incomes.length > 0 ? incomes : [{ description: '', amount: '' }],
+        cap: text(raw.cap),
+        expenses,
+      };
+    }
+    case 'margem':
+      return {
+        mode: option(raw.mode, ['costPrice', 'costMargin', 'priceMargin'] as const, 'costPrice'),
+        cost: text(raw.cost),
+        price: text(raw.price),
+        margin: text(raw.margin),
+      };
+    case 'datas':
+      return {
+        mode: option(raw.mode, ['difference', 'add', 'age'] as const, 'difference'),
+        start: text(raw.start),
+        end: text(raw.end),
+        date: text(raw.date),
+        amount: text(raw.amount, '1'),
+        unit: option(raw.unit, ['days', 'weeks', 'months'] as const, 'days'),
+        sign: option(raw.sign, ['add', 'subtract'] as const, 'add'),
+        birth: text(raw.birth),
+        reference: text(raw.reference),
+      };
+    case 'areas': {
+      const openings = (Array.isArray(raw.openings) ? raw.openings : [])
+        .filter(isRecord)
+        .slice(0, 50)
+        .map((opening) => ({ width: text(opening.width), height: text(opening.height) }));
+      return {
+        mode: option(raw.mode, ['rectangle', 'circle', 'triangle'] as const, 'rectangle'),
+        width: text(raw.width),
+        height: text(raw.height),
+        diameter: text(raw.diameter),
+        base: text(raw.base),
+        allowance: text(raw.allowance, '10'),
+        openings,
+      };
+    }
+  }
+}
+
+/** Salva o rascunho atual da ferramenta para reabri-lo depois pelo histórico. */
+export function snapshotToolDraft(toolId: string): string | null {
+  const key = TOOL_DRAFT_KEYS[toolId];
+  if (!key) return null;
+  try {
+    const state = useToolDraft.getState();
+    return JSON.stringify(state[key]);
+  } catch {
+    return null;
+  }
+}
+
+/** Restaura um rascunho salvo no histórico, validando os campos antes de aplicar. */
+export function restoreToolDraft(toolId: string, payload: string | null): boolean {
+  const key = TOOL_DRAFT_KEYS[toolId];
+  if (!key || !payload) return false;
+  try {
+    const parsed: unknown = JSON.parse(payload);
+    if (!isRecord(parsed)) return false;
+    let source = parsed;
+    if (key === 'comparador' && Array.isArray(parsed)) {
+      source = { products: parsed };
+    }
+    const sanitized = sanitizeDraft(key, source);
+    useToolDraft.setState({ [key]: sanitized } as Partial<DraftState>);
+    return true;
+  } catch {
+    return false;
+  }
+}
