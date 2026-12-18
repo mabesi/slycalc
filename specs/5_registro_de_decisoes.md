@@ -878,6 +878,16 @@
   - O AAB/APK de release precisam ser regerados.
   - Play Console deve usar `com.mabesi.slycalc`. No AdMob, atualizar o pacote do app ou criar o app com o nome correto (se os IDs mudarem, atualizar o `build.env` e o `appconfig.json`).
 
+## D66 — Padrão de fábrica Xen escuro
+
+- **Data:** 18/12/2026
+- **Contexto:** o app estreia com tema Xen, mas o modo inicial estava em “Sistema”.
+- **Decisão:** o padrão de fábrica do tema passa a ser **Neon Xen no modo escuro** (`theme: 'xen'`, `mode: 'dark'`), mantendo as opções Sistema/Escuro/Claro em Configurações e as preferências já salvas.
+- **Consequências:**
+  - Instalações novas abrem em Xen escuro mesmo com o aparelho no tema claro.
+  - Quem já escolheu outro tema/modo continua com a preferência persistida.
+  - Nova release gerada com a mesma versão (`1.0.0`, versionCode 1).
+
 ## Decisões técnicas tomadas por consequência (não entrevistadas)
 
 | ID | Decisão | Justificativa |

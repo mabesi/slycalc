@@ -210,7 +210,7 @@ slycalc/
 - Tema **Modern**: azul-marinho/teal, atalhos quadrados/retangulares, teclado ao lado dos atalhos, botões com relevo (aro, face e base iluminada), números em ciano, operadores em verde e contornos violeta (referência `specs/img/new_calc.jpeg`).
 - Tema **Ember**: mesmo layout do Modern em grafite quente, com números coral, operadores coral-escuro e atalhos em cobre.
 - Tema **Orchid**: mesmo layout do Modern em ameixa profunda, com números lavanda, operadores rosa e atalhos violeta.
-- Os quatro temas têm modo **escuro**, modo **claro** e a opção **seguir o sistema**, com a preferência salva no aparelho.
+- Os quatro temas têm modo **escuro**, modo **claro** e a opção **seguir o sistema**, com a preferência salva no aparelho. O padrão de fábrica é **Neon Xen no modo escuro**.
 - Cores, raios e fontes vêm de tokens dinâmicos (`src/theme/`) e nenhuma tela usa cor literal.
 - Tipografia por tema em `src/theme/typography.ts` e escala das ferramentas em `toolType`.
 - Ícones vetoriais próprios em `react-native-svg`.

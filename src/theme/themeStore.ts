@@ -22,7 +22,7 @@ export const useThemeStore = create<ThemeState>()(
   persist(
     (set) => ({
       theme: 'xen',
-      mode: 'system',
+      mode: 'dark',
       setTheme: (theme) => set({ theme }),
       setMode: (mode) => set({ mode }),
     }),
