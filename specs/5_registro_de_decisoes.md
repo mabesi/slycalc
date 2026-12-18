@@ -838,6 +838,20 @@
 - **Consequências:**
   - A maior parte dos requisitos do MVP fica coberta; as duas pendências acima ficam registradas nos requisitos.
 
+## D63 — Modo Sistema preso ao escuro no Android
+
+- **Data:** 18/12/2026
+- **Contexto:** aparelho com tema claro e modo **Sistema** selecionado continuava mostrando o app em modo escuro.
+- **Causa:** `app.json` tinha `"userInterfaceStyle": "dark"`, e o plugin do `expo-system-ui` grava isso em `expo_system_ui_user_interface_style`; no Android o listener nativo chama `AppCompatDelegate.setDefaultNightMode(MODE_NIGHT_YES)`, fazendo `useColorScheme()` retornar sempre `dark`.
+- **Decisão:**
+  - `userInterfaceStyle` passou para `"automatic"` (segue o sistema).
+  - O recurso nativo `expo_system_ui_user_interface_style` do projeto Android atual foi atualizado para `automatic`; prebuilds futuros aplicam o mesmo valor.
+  - `useTheme()` continua resolvendo **Sistema / Escuro / Claro** a partir de `useColorScheme()`.
+- **Consequências:**
+  - No modo Sistema o app acompanha o tema do aparelho e reage à troca dinâmica.
+  - Escolhas manuais de Escuro/Claro continuam vencendo o sistema.
+  - O APK/AAB precisam ser regerados para incluir o recurso nativo corrigido.
+
 ## Decisões técnicas tomadas por consequência (não entrevistadas)
 
 | ID | Decisão | Justificativa |
