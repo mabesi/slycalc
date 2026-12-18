@@ -8,11 +8,11 @@
     "scheme": "slycalc",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "bundleIdentifier": "dev.mabesi.slycalc",
+      "bundleIdentifier": "com.mabesi.slycalc",
       "supportsTablet": false
     },
     "android": {
-      "package": "dev.mabesi.slycalc",
+      "package": "com.mabesi.slycalc",
       "adaptiveIcon": {
         "backgroundColor": "#06080F",
         "foregroundImage": "./assets/images/android-icon-foreground.png",

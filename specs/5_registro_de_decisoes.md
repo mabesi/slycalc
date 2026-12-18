@@ -866,6 +866,18 @@
   - O payload é validado antes de ser restaurado, evitando estados inválidos vindos de backup editado.
   - O backup continua com checksum cobrindo o novo campo.
 
+## D65 — Correção do nome do pacote
+
+- **Data:** 18/12/2026
+- **Contexto:** o identificador do app estava `dev.mabesi.slycalc`; o correto é `com.mabesi.slycalc`.
+- **Decisão:**
+  - `app.json`: `android.package` e `ios.bundleIdentifier` passaram para `com.mabesi.slycalc`.
+  - Projeto Android gerado renomeado: `namespace`, `applicationId`, `MainActivity.kt` e `MainApplication.kt` em `com/mabesi/slycalc`; prebuilds futuros já usam o novo pacote.
+- **Consequências:**
+  - É uma nova identidade de app: instalar o novo APK não atualiza o antigo (`dev.mabesi.slycalc`), que deve ser desinstalado; dados locais do app antigo não migram.
+  - O AAB/APK de release precisam ser regerados.
+  - Play Console deve usar `com.mabesi.slycalc`. No AdMob, atualizar o pacote do app ou criar o app com o nome correto (se os IDs mudarem, atualizar o `build.env` e o `appconfig.json`).
+
 ## Decisões técnicas tomadas por consequência (não entrevistadas)
 
 | ID | Decisão | Justificativa |
