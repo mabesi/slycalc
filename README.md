@@ -117,6 +117,7 @@ O script troca os diretórios `android/build` dos módulos por symlinks em `/tmp
 - `npm run version:patch` — correção de bug: sobe o patch (1.0.0 → 1.0.1)
 - `npm run version:minor` — nova funcionalidade: sobe o minor (1.0.0 → 1.1.0)
 - `npm run version:major` — mudança incompatível: sobe o major (1.0.0 → 2.0.0)
+- `npm run version:code` — mantém a versão e só incrementa o `versionCode` (ex.: rebuild da mesma versão)
 
 ## 📦 Build Android local
 
@@ -134,7 +135,7 @@ Cada alteração gera uma nova versão, sempre incrementando o `versionCode` And
 - **Nova funcionalidade (`minor`)**: `npm run version:minor` — ex.: `1.0.0` → `1.1.0`.
 - **Mudança incompatível (`major`)**: `npm run version:major` — ex.: `1.0.0` → `2.0.0`.
 
-O script atualiza `app.json` (`expo.version` e `expo.android.versionCode`), `package.json` e `package-lock.json`.
+O script atualiza `app.json` (`expo.version` e `expo.android.versionCode`), `package.json` e `package-lock.json`. O build de release também sincroniza `versionName`/`versionCode` no projeto nativo.
 
 ### Assinatura de release
 

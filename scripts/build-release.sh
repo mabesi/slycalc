@@ -54,6 +54,15 @@ if [[ "$NEEDS_PREBUILD" == "1" ]]; then
   npx expo prebuild --platform android --no-install >/dev/null
 fi
 
+# Mantém o projeto nativo alinhado à versão do app.json mesmo sem prebuild.
+if [[ -f android/app/build.gradle ]]; then
+  VERSION_CODE="$(node -p "require('./app.json').expo.android.versionCode")"
+  VERSION_NAME="$(node -p "require('./app.json').expo.version")"
+  sed -i -E \
+    "s/^([[:space:]]*)versionCode [0-9]+/\1versionCode ${VERSION_CODE}/; s/^([[:space:]]*)versionName \"[^\"]*\"/\1versionName \"${VERSION_NAME}\"/" \
+    android/app/build.gradle
+fi
+
 npm run android:prepare
 
 cd android

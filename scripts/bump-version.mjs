@@ -6,6 +6,7 @@
  *   node scripts/bump-version.mjs patch   # correções de bugs: 1.0.0 -> 1.0.1
  *   node scripts/bump-version.mjs minor   # novas funcionalidades: 1.0.0 -> 1.1.0
  *   node scripts/bump-version.mjs major   # mudanças incompatíveis: 1.0.0 -> 2.0.0
+ *   node scripts/bump-version.mjs code    # mantém a versão e só soma 1 no versionCode
  *
  * Sempre soma 1 em expo.android.versionCode.
  * Atualiza app.json, package.json e o root de package-lock.json.
@@ -14,8 +15,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const mode = process.argv[2];
-const usage = 'Uso: npm run version:patch | version:minor | version:major';
-if (!['patch', 'minor', 'major'].includes(mode)) {
+const usage = 'Uso: npm run version:patch | version:minor | version:major | version:code';
+if (!['patch', 'minor', 'major', 'code'].includes(mode)) {
   console.error(usage);
   process.exit(1);
 }
@@ -38,11 +39,13 @@ if (!match) {
 
 const [major, minor, patch] = match.slice(1).map(Number);
 const next =
-  mode === 'major'
-    ? `${major + 1}.0.0`
-    : mode === 'minor'
-      ? `${major}.${minor + 1}.0`
-      : `${major}.${minor}.${patch + 1}`;
+  mode === 'code'
+    ? current
+    : mode === 'major'
+      ? `${major + 1}.0.0`
+      : mode === 'minor'
+        ? `${major}.${minor + 1}.0`
+        : `${major}.${minor}.${patch + 1}`;
 
 const nextCode = Number(app.expo.android?.versionCode ?? 0) + 1;
 

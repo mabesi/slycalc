@@ -886,7 +886,7 @@
 - **Consequências:**
   - Instalações novas abrem em Xen escuro mesmo com o aparelho no tema claro.
   - Quem já escolheu outro tema/modo continua com a preferência persistida.
-  - Nova release gerada com a mesma versão (`1.0.0`, versionCode 1).
+  - Nova release gerada com a mesma versão (`1.0.0`), porém com `versionCode 2` (reemitida após correção do `versionCode`).
 
 ## D67 — Política de versionamento
 
@@ -895,10 +895,13 @@
 - **Decisão:**
   - Toda alteração gera nova versão, seguindo SemVer: **patch** para correção de bug, **minor** para nova funcionalidade e **major** para mudança incompatível.
   - O `versionCode` Android é sempre incrementado em 1, independentemente do tipo.
+  - Rebuild da mesma versão usa `npm run version:code` (mantém o SemVer e soma 1 no `versionCode`).
+  - O build de release sincroniza `versionName`/`versionCode` no projeto nativo mesmo quando o prebuild é pulado.
   - Scripts `version:patch`, `version:minor` e `version:major` (`scripts/bump-version.mjs`) atualizam `app.json`, `package.json` e `package-lock.json` de uma vez.
 - **Consequências:**
-  - O próximo build após uma correção será `1.0.1` (versionCode `2`); após uma funcionalidade nova, `1.1.0`.
+  - O próximo build após uma correção será `1.0.1` (versionCode `3`); após uma funcionalidade nova, `1.1.0`.
   - A Play Store nunca recebe dois AABs com o mesmo `versionCode`.
+  - **Correção:** o build inicial do padrão Xen escuro saiu como `1.0.0` (versionCode 1), mas o correto era `versionCode 2`; a release foi reemitida e os artefatos `vc1` foram substituídos por `vc2`.
   - Scripts e regra documentados no README e em `specs/14_publicacao_play.md`.
 
 ## Decisões técnicas tomadas por consequência (não entrevistadas)
