@@ -114,6 +114,9 @@ O script troca os diretórios `android/build` dos módulos por symlinks em `/tmp
 - `npm run typecheck` — roda `tsc --noEmit`
 - `npm run lint` — roda o lint do Expo
 - `npm run audit:contrast` — verifica contraste AA das 8 paletas de tema
+- `npm run version:patch` — correção de bug: sobe o patch (1.0.0 → 1.0.1)
+- `npm run version:minor` — nova funcionalidade: sobe o minor (1.0.0 → 1.1.0)
+- `npm run version:major` — mudança incompatível: sobe o major (1.0.0 → 2.0.0)
 
 ## 📦 Build Android local
 
@@ -122,6 +125,16 @@ npm run android:build
 ```
 
 O APK de desenvolvimento fica em `android/app/build/outputs/apk/debug/app-debug.apk`. O build local é o caminho suportado; não há pipeline EAS configurado.
+
+### Versionamento
+
+Cada alteração gera uma nova versão, sempre incrementando o `versionCode` Android:
+
+- **Correção de bug (`patch`)**: `npm run version:patch` — ex.: `1.0.0` → `1.0.1`.
+- **Nova funcionalidade (`minor`)**: `npm run version:minor` — ex.: `1.0.0` → `1.1.0`.
+- **Mudança incompatível (`major`)**: `npm run version:major` — ex.: `1.0.0` → `2.0.0`.
+
+O script atualiza `app.json` (`expo.version` e `expo.android.versionCode`), `package.json` e `package-lock.json`.
 
 ### Assinatura de release
 

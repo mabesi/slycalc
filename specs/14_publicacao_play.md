@@ -28,9 +28,15 @@ Saídas em `android/app/build/outputs/`.
 
 ## 2. Versionamento
 
-- `app.json` → `expo.version` (nome da versão, ex.: `1.0.0`).
-- `app.json` → `expo.android.versionCode` (inteiro; **incrementar a cada envio**).
-- O `versionCode` atual é `1`.
+**Regra (D67):** toda alteração gera nova versão, sempre incrementando o `versionCode`.
+
+| Tipo de alteração | Comando | Exemplo |
+| :--- | :--- | :--- |
+| Correção de bug | `npm run version:patch` | `1.0.0` → `1.0.1` |
+| Nova funcionalidade | `npm run version:minor` | `1.0.0` → `1.1.0` |
+| Mudança incompatível | `npm run version:major` | `1.0.0` → `2.0.0` |
+
+O script `scripts/bump-version.mjs` atualiza `app.json` (`expo.version` e `expo.android.versionCode`), `package.json` e `package-lock.json`. A versão atual é `1.0.0` (versionCode `1`).
 
 ---
 

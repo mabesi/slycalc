@@ -888,6 +888,19 @@
   - Quem já escolheu outro tema/modo continua com a preferência persistida.
   - Nova release gerada com a mesma versão (`1.0.0`, versionCode 1).
 
+## D67 — Política de versionamento
+
+- **Data:** 18/12/2026
+- **Contexto:** as releases estavam mantendo a mesma versão mesmo com correções e novas funcionalidades.
+- **Decisão:**
+  - Toda alteração gera nova versão, seguindo SemVer: **patch** para correção de bug, **minor** para nova funcionalidade e **major** para mudança incompatível.
+  - O `versionCode` Android é sempre incrementado em 1, independentemente do tipo.
+  - Scripts `version:patch`, `version:minor` e `version:major` (`scripts/bump-version.mjs`) atualizam `app.json`, `package.json` e `package-lock.json` de uma vez.
+- **Consequências:**
+  - O próximo build após uma correção será `1.0.1` (versionCode `2`); após uma funcionalidade nova, `1.1.0`.
+  - A Play Store nunca recebe dois AABs com o mesmo `versionCode`.
+  - Scripts e regra documentados no README e em `specs/14_publicacao_play.md`.
+
 ## Decisões técnicas tomadas por consequência (não entrevistadas)
 
 | ID | Decisão | Justificativa |
