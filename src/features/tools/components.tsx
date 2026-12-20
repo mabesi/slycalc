@@ -1,6 +1,8 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import type { ReactNode } from 'react';
 import {
+  KeyboardAvoidingView,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -23,7 +25,16 @@ import { type } from '@/theme/typography';
 import { toolType } from './typography';
 
 export function ToolScreen({ children }: { children: ReactNode }) {
-  return <SafeAreaView style={styles.safe}>{children}</SafeAreaView>;
+  return (
+    <SafeAreaView style={styles.safe}>
+      <KeyboardAvoidingView
+        style={styles.keyboard}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      >
+        {children}
+      </KeyboardAvoidingView>
+    </SafeAreaView>
+  );
 }
 
 interface ToolHeaderProps {
@@ -75,6 +86,7 @@ export function ToolHeader({ title, action }: ToolHeaderProps) {
 export function ToolScroll({ children }: { children: ReactNode }) {
   return (
     <ScrollView
+      style={styles.scroll}
       contentContainerStyle={styles.content}
       keyboardShouldPersistTaps="handled"
       showsVerticalScrollIndicator={false}
@@ -403,6 +415,8 @@ function Action({
 
 const styles = createThemedStyles(() => StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.bg, paddingHorizontal: spacing.md },
+  keyboard: { flex: 1 },
+  scroll: { flex: 1 },
   header: { height: 64, flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   back: {
     width: 44,
@@ -417,7 +431,7 @@ const styles = createThemedStyles(() => StyleSheet.create({
   title: { ...type.screenTitle, color: colors.text, flex: 1 },
   headerAction: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 8, paddingVertical: 8 },
   headerActionLabel: { ...toolType.label, color: colors.accent },
-  content: { paddingTop: spacing.sm, paddingBottom: spacing.lg },
+  content: { paddingTop: spacing.sm, paddingBottom: spacing.xl },
   chips: { flexDirection: 'row', gap: 6, marginBottom: spacing.md },
   chipsWrap: { flexWrap: 'wrap' },
   chipGrid: { flexGrow: 1, alignItems: 'center', justifyContent: 'center' },

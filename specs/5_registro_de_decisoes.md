@@ -934,6 +934,18 @@
   - Não há mais estrela de favorito no catálogo nem lista de favoritos em Personalizar.
   - Reemissão da versão `1.0.1` (versionCode `3`), substituindo os artefatos anteriores.
 
+## D70 — Teclado deixa de cobrir os resultados nas ferramentas
+
+- **Data:** 20/12/2026
+- **Contexto:** em Android com edge-to-edge o `adjustResize` do manifesto não encolhia a área do app; com o teclado aberto, os resultados e o botão Salvar no fim das ferramentas ficavam atrás do teclado.
+- **Decisão:**
+  - `ToolScreen` passou a envolver cabeçalho e conteúdo em `KeyboardAvoidingView` (`padding` no iOS, `height` no Android).
+  - `ToolScroll` ganhou `flex: 1` para ocupar a área restante e padding inferior maior (`spacing.xl`).
+  - O seletor de moedas (`CurrencyPicker`) também foi envolvido por `KeyboardAvoidingView`.
+- **Consequências:**
+  - O viewport das ferramentas encolhe acima do teclado e os resultados/ações do fim da página ficam visíveis por rolagem.
+  - A reemissão `1.0.1` (versionCode `3`) inclui esta correção.
+
 ## Decisões técnicas tomadas por consequência (não entrevistadas)
 
 | ID | Decisão | Justificativa |

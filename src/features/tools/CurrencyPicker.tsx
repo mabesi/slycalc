@@ -1,5 +1,15 @@
 import { useEffect, useState } from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import {
+  KeyboardAvoidingView,
+  Platform,
+  Modal,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from 'react-native';
 
 import { useTranslation } from '@/i18n/useTranslation';
 import { fonts } from '@/theme/fonts';
@@ -37,8 +47,12 @@ export function CurrencyPicker({
 
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
-      <Pressable style={styles.backdrop} onPress={onClose} />
-      <View style={styles.sheet}>
+      <KeyboardAvoidingView
+        style={styles.modal}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      >
+        <Pressable style={styles.backdrop} onPress={onClose} />
+        <View style={styles.sheet}>
         <View style={styles.header}>
           <Text style={styles.title}>{title}</Text>
           <Pressable
@@ -85,12 +99,14 @@ export function CurrencyPicker({
             );
           })}
         </ScrollView>
-      </View>
+        </View>
+      </KeyboardAvoidingView>
     </Modal>
   );
 }
 
 const styles = createThemedStyles(() => StyleSheet.create({
+  modal: { flex: 1 },
   backdrop: { flex: 1, backgroundColor: withAlpha(colors.bg, 0.62) },
   sheet: {
     maxHeight: '75%',
