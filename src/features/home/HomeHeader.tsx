@@ -108,7 +108,7 @@ export function HomeHeader({ onLanguage }: HomeHeaderProps) {
         color={colors.cyan}
       />
       <HeaderButton
-        icon="sliders"
+        icon="gear"
         right={14 * s}
         onPress={() => router.push('/settings')}
         label={t('settings.title')}

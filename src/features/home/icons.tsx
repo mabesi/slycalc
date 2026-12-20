@@ -21,6 +21,7 @@ export type IconName =
   | 'globe'
   | 'sliders'
   | 'grid'
+  | 'gear'
   | 'backspace'
   | 'help'
   | 'history'
@@ -129,6 +130,16 @@ export function Icon({ name, size = 24, color = colors.accent, strokeWidth = 1.6
         <>
           <Circle cx={12} cy={12} r={8.4} {...common} />
           <Path d="M3.6 12h16.8M12 3.6c2.6 2.4 2.6 14.4 0 16.8M12 3.6c-2.6 2.4-2.6 14.4 0 16.8" {...common} />
+        </>
+      )}
+      {name === 'gear' && (
+        <>
+          <Circle cx={12} cy={12} r={6.4} {...common} />
+          <Circle cx={12} cy={12} r={2.8} {...common} />
+          <Path
+            d="M12 3.2v2.4M12 18.4v2.4M3.2 12h2.4M18.4 12h2.4M5.7 5.7l1.7 1.7M16.6 16.6l1.7 1.7M18.3 5.7l-1.7 1.7M7.4 16.6l-1.7 1.7"
+            {...common}
+          />
         </>
       )}
       {name === 'grid' && (

@@ -946,6 +946,20 @@
   - O viewport das ferramentas encolhe acima do teclado e os resultados/ações do fim da página ficam visíveis por rolagem.
   - A reemissão `1.0.1` (versionCode `3`) inclui esta correção.
 
+## D71 — Home rolável, mais últimos cálculos e ícone de configurações
+
+- **Data:** 20/12/2026
+- **Contexto:** na Home Xen, a linha **Todas as ferramentas + Personalizar** encostava nas legendas dos hexágonos acima; a seção de últimos cálculos mostrava só dois itens e não cabia na rolagem; **Personalizar** e **Configurações** usavam o mesmo ícone `sliders`.
+- **Decisões:**
+  - A Home Xen passou a ser uma `ScrollView` com palco de altura fixa (`STAGE_H = 650`) escalado pela largura; o rodapé entrou no fluxo normal com margem superior de 20 unidades e laterais de 16.
+  - **Últimos cálculos** passou a exibir até 5 itens em lista vertical, cada um com o ícone da ferramenta de origem; a tela rola até o fim da seção (o tema Modern também passou a mostrar 5 itens, já em `ScrollView`).
+  - **Configurações** ganhou o ícone `gear` (engrenagem) na Home Xen e no tema Modern; **Personalizar** continua com `sliders`, agora com rótulo acessível "Personalizar Home".
+- **Consequências:**
+  - Há espaço visual entre os botões de ferramentas e a linha Todas as ferramentas.
+  - A seção de últimos cálculos cresce conforme o histórico e pode ser vista inteira rolando a Home.
+  - Os dois comandos ficam visualmente distintos.
+  - A reemissão `1.0.1` (versionCode `3`) inclui estes ajustes.
+
 ## Decisões técnicas tomadas por consequência (não entrevistadas)
 
 | ID | Decisão | Justificativa |

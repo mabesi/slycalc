@@ -176,7 +176,7 @@ export function ModernHome({
   const { mode } = useTheme();
   const items = useHistoryStore((state) => state.items);
   const setPending = useCalcBridge((state) => state.setPending);
-  const recent = items.slice(0, 3);
+  const recent = items.slice(0, 5);
   const order = useHomePrefs((state) => state.order).slice(0, MAX_HOME_TOOLS);
   const hiddenSections = useHomePrefs((state) => state.hiddenSections);
   const hide = (section: HomeSection) => hiddenSections.includes(section);
@@ -222,7 +222,7 @@ export function ModernHome({
             onPress={onHelp}
           />
           <IconButton
-            icon="sliders"
+            icon="gear"
             label={t('settings.title')}
             color={colors.cyan}
             tone="cyan"
@@ -489,7 +489,7 @@ const styles = createThemedStyles(() =>
     equalsLabel: { color: colors.accentBright },
     grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
     wideShell: { width: '48%', minHeight: 54, padding: 3 },
-    allToolsRow: { flexDirection: 'row', alignItems: 'stretch', gap: 8 },
+    allToolsRow: { flexDirection: 'row', alignItems: 'stretch', gap: 8, marginTop: 6 },
     allToolsShell: { flex: 1, minHeight: 54, padding: 3 },
     customizeShell: { width: 54, minHeight: 54, padding: 3 },
     customizeFace: {
