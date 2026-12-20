@@ -9,7 +9,7 @@ import { useTheme } from '@/theme/themeStore';
 import { fonts } from '@/theme/fonts';
 import { Icon } from '@/features/home/icons';
 import { useHomePrefs } from '@/features/home/homePrefs';
-import { TOOL_DEFS } from '@/features/home/tools';
+import { toolDef, type ToolDef } from '@/features/home/tools';
 import { Chips } from '@/features/tools/components';
 import { useTranslation } from '@/i18n/useTranslation';
 import { colors, createThemedStyles, radius, withAlpha, spacing, glow } from '@/theme/tokens';
@@ -19,22 +19,19 @@ export default function ToolsScreen() {
   useTheme();
   const router = useRouter();
   const { t } = useTranslation();
-  const favorites = useHomePrefs((state) => state.favorites);
-  const toggleFavorite = useHomePrefs((state) => state.toggleFavorite);
+  const order = useHomePrefs((state) => state.order);
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState<'all' | HistoryCategory>('all');
 
   const term = query.trim().toLowerCase();
-  const tools = [...TOOL_DEFS]
+  const tools = order
+    .map((id) => toolDef(id))
+    .filter((tool): tool is ToolDef => Boolean(tool))
     .filter((tool) => {
       if (category !== 'all' && TOOL_CATEGORY[tool.id] !== category) return false;
       if (!term) return true;
       return `${t(tool.labelKey)} ${t(tool.descriptionKey)}`.toLowerCase().includes(term);
-    })
-    .sort(
-      (first, second) =>
-        Number(favorites.includes(second.id)) - Number(favorites.includes(first.id)),
-    );
+    });
 
   return (
     <SafeAreaView style={styles.safe}>
@@ -87,42 +84,25 @@ export default function ToolsScreen() {
         showsVerticalScrollIndicator={false}
       >
         {tools.length === 0 ? <Text style={styles.empty}>{t('tools.noResults')}</Text> : null}
-        {tools.map((tool) => {
-          const favorite = favorites.includes(tool.id);
-          return (
-            <View key={tool.id} style={styles.row}>
-              <Pressable
-                onPress={() => router.push(tool.route as never)}
-                accessibilityRole="button"
-                accessibilityLabel={t(tool.labelKey)}
-                style={({ pressed }) => [styles.rowMain, pressed && { opacity: 0.65 }]}
-              >
-                <View style={styles.rowIcon}>
-                  <Icon name={tool.icon} size={22} color={colors.cyan} strokeWidth={1.6} />
-                </View>
-                <View style={styles.rowBody}>
-                  <Text style={styles.rowTitle}>{t(tool.labelKey)}</Text>
-                  <Text style={styles.rowDescription}>{t(tool.descriptionKey)}</Text>
-                </View>
-                <Text style={styles.chevron}>›</Text>
-              </Pressable>
-              <Pressable
-                onPress={() => toggleFavorite(tool.id)}
-                accessibilityRole="button"
-                accessibilityLabel={t(favorite ? 'tools.favoriteRemove' : 'tools.favoriteAdd')}
-                hitSlop={8}
-                style={({ pressed }) => [styles.star, pressed && { opacity: 0.6 }]}
-              >
-                <Icon
-                  name={favorite ? 'starFilled' : 'star'}
-                  size={20}
-                  color={favorite ? colors.gold : colors.violet}
-                  strokeWidth={1.6}
-                />
-              </Pressable>
-            </View>
-          );
-        })}
+        {tools.map((tool) => (
+          <View key={tool.id} style={styles.row}>
+            <Pressable
+              onPress={() => router.push(tool.route as never)}
+              accessibilityRole="button"
+              accessibilityLabel={t(tool.labelKey)}
+              style={({ pressed }) => [styles.rowMain, pressed && { opacity: 0.65 }]}
+            >
+              <View style={styles.rowIcon}>
+                <Icon name={tool.icon} size={22} color={colors.cyan} strokeWidth={1.6} />
+              </View>
+              <View style={styles.rowBody}>
+                <Text style={styles.rowTitle}>{t(tool.labelKey)}</Text>
+                <Text style={styles.rowDescription}>{t(tool.descriptionKey)}</Text>
+              </View>
+              <Text style={styles.chevron}>›</Text>
+            </Pressable>
+          </View>
+        ))}
       </ScrollView>
     </SafeAreaView>
   );
@@ -184,7 +164,6 @@ const styles = createThemedStyles(() => StyleSheet.create({
     paddingLeft: spacing.sm,
     paddingRight: spacing.xs,
   },
-  star: { width: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
   rowIcon: {
     width: 42,
     height: 42,

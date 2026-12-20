@@ -187,8 +187,8 @@ Ordem vertical (composição Obsidiana; outros temas podem recompor, preservando
 | ID | Requisito |
 | :--- | :--- |
 | HOME-001 | Reorganizar atalhos e seções por arrastar-e-soltar. |
-| HOME-002 | Adicionar e remover atalhos, até 8 slots. |
-| HOME-003 | Escolher ferramentas favoritas (reflete nos atalhos da Home e na ordem do catálogo). |
+| HOME-002 | Ordenar as 11 ferramentas; as 8 primeiras viram botões da Home. |
+| HOME-003 | Ordem única das ferramentas define os 8 botões da Home e o catálogo (sem favoritos de ferramentas). |
 | HOME-004 | Ocultar e reexibir seções. |
 | HOME-005 | Registrar frequência de uso localmente, por ferramenta. |
 | HOME-006 | Sugerir atalho com base em uso (≥ 5 usos em 14 dias e fora dos slots). |

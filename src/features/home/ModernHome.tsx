@@ -11,7 +11,7 @@ import { type } from '@/theme/typography';
 import { formatValue } from './formatValue';
 import { useCalcBridge } from './bridge';
 import { useHistoryStore } from './historyStore';
-import { useHomePrefs, type HomeSection } from './homePrefs';
+import { MAX_HOME_TOOLS, useHomePrefs, type HomeSection } from './homePrefs';
 import { Icon, type IconName } from './icons';
 import { PulseHeart } from './PulseHeart';
 import { toolDef } from './tools';
@@ -177,11 +177,11 @@ export function ModernHome({
   const items = useHistoryStore((state) => state.items);
   const setPending = useCalcBridge((state) => state.setPending);
   const recent = items.slice(0, 3);
-  const slots = useHomePrefs((state) => state.slots);
+  const order = useHomePrefs((state) => state.order).slice(0, MAX_HOME_TOOLS);
   const hiddenSections = useHomePrefs((state) => state.hiddenSections);
   const hide = (section: HomeSection) => hiddenSections.includes(section);
-  const squareTools = slots.slice(0, 3);
-  const wideTools = slots.slice(3, 8);
+  const squareTools = order.slice(0, 3);
+  const wideTools = order.slice(3, 8);
 
   return (
     <ScrollView
@@ -325,58 +325,57 @@ export function ModernHome({
       {hide('primaryTools') ? null : (
         <View style={styles.shortcutsHeader}>
           <Text style={styles.sectionLabel}>{t('home.shortcuts')}</Text>
-          <Pressable onPress={onCustomize} hitSlop={10}>
-            <Text style={styles.displayLink}>{t('home.customize')}</Text>
-          </Pressable>
         </View>
       )}
 
-      {!hide('primaryTools') || !hide('allTools') ? (
+      {!hide('primaryTools') && wideTools.length > 0 ? (
         <View style={styles.grid}>
-          {hide('primaryTools')
-            ? null
-            : wideTools.map((id) => (
-                <ToolTile
-                  key={id}
-                  id={id}
-                  onPress={() => {
-                    const tool = toolDef(id);
-                    if (tool) onSelectTool(tool.route);
-                  }}
-                />
-              ))}
-          {hide('allTools') ? null : (
-            <Chunky
-              onPress={onAllTools}
-              label={t('home.allTools')}
-              tone="cyan"
-              style={[
-                styles.wideShell,
-                (hide('primaryTools') || wideTools.length === 0) && styles.wideShellFull,
-              ]}
-              faceStyle={styles.wideFace}
-            >
-              <Icon name="sliders" size={20} color={colors.cyan} strokeWidth={1.6} />
-              <Text numberOfLines={2} style={styles.wideLabel}>
-                {t('home.allTools')}
-              </Text>
-            </Chunky>
-          )}
+          {wideTools.map((id) => (
+            <ToolTile
+              key={id}
+              id={id}
+              onPress={() => {
+                const tool = toolDef(id);
+                if (tool) onSelectTool(tool.route);
+              }}
+            />
+          ))}
         </View>
       ) : null}
+
+      {hide('allTools') ? null : (
+        <View style={styles.allToolsRow}>
+          <Chunky
+            onPress={onAllTools}
+            label={t('home.allTools')}
+            tone="cyan"
+            style={styles.allToolsShell}
+            faceStyle={styles.wideFace}
+          >
+            <Icon name="grid" size={20} color={colors.cyan} strokeWidth={1.6} />
+            <Text numberOfLines={2} style={styles.wideLabel}>
+              {t('home.allTools')}
+            </Text>
+          </Chunky>
+          <Chunky
+            onPress={onCustomize}
+            label={t('home.customize')}
+            tone="violet"
+            style={styles.customizeShell}
+            faceStyle={styles.customizeFace}
+          >
+            <Icon name="sliders" size={20} color={colors.cyan} strokeWidth={1.6} />
+          </Chunky>
+        </View>
+      )}
 
       {hide('recent') ? null : (
       <View style={styles.recentCard}>
         <View style={styles.recentHeader}>
           <Text style={styles.sectionLabel}>{t('home.recent')}</Text>
-          <View style={styles.recentLinks}>
-            <Pressable onPress={onCustomize} hitSlop={10}>
-              <Text style={styles.displayLink}>{t('home.customize')}</Text>
-            </Pressable>
-            <Pressable onPress={onHistory} hitSlop={10}>
-              <Text style={styles.displayLink}>{t('home.viewHistory')}</Text>
-            </Pressable>
-          </View>
+          <Pressable onPress={onHistory} hitSlop={10}>
+            <Text style={styles.displayLink}>{t('home.viewHistory')}</Text>
+          </Pressable>
         </View>
 
         {recent.length === 0 ? (
@@ -490,7 +489,14 @@ const styles = createThemedStyles(() =>
     equalsLabel: { color: colors.accentBright },
     grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
     wideShell: { width: '48%', minHeight: 54, padding: 3 },
-    wideShellFull: { width: '100%' },
+    allToolsRow: { flexDirection: 'row', alignItems: 'stretch', gap: 8 },
+    allToolsShell: { flex: 1, minHeight: 54, padding: 3 },
+    customizeShell: { width: 54, minHeight: 54, padding: 3 },
+    customizeFace: {
+      flex: 1,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
     wideFace: {
       flex: 1,
       flexDirection: 'row',

@@ -40,13 +40,13 @@ export default function HomeScreen() {
   const loadHistory = useHistoryStore((state) => state.load);
   const { theme, mode } = useTheme();
   const modern = theme !== 'xen';
-  const slots = useHomePrefs((state) => state.slots);
+  const order = useHomePrefs((state) => state.order);
   const hiddenSections = useHomePrefs((state) => state.hiddenSections);
   const usage = useHomePrefs((state) => state.usage);
   const dismissedSuggestions = useHomePrefs((state) => state.dismissedSuggestions);
   const acceptSuggestion = useHomePrefs((state) => state.acceptSuggestion);
   const dismissSuggestion = useHomePrefs((state) => state.dismissSuggestion);
-  const suggestionId = suggestionFor({ slots, usage, dismissedSuggestions, hiddenSections });
+  const suggestionId = suggestionFor({ order, usage, dismissedSuggestions, hiddenSections });
 
   useEffect(() => {
     void loadHistory();

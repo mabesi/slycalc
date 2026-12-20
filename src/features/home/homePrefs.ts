@@ -2,9 +2,10 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
-import { DEFAULT_SLOTS, TOOL_DEFS, toolDef } from './tools';
+import { TOOL_DEFS, toolDef } from './tools';
 
-export const MAX_SLOTS = 8;
+/** As oito primeiras ferramentas da ordem aparecem nos botões da Home. */
+export const MAX_HOME_TOOLS = 8;
 export const USAGE_WINDOW_MS = 14 * 24 * 60 * 60 * 1000;
 export const USAGE_THRESHOLD = 5;
 const MAX_USAGE_ENTRIES = 100;
@@ -20,30 +21,32 @@ export const HOME_SECTIONS = [
 export type HomeSection = (typeof HOME_SECTIONS)[number];
 
 const VALID_SECTIONS = new Set<string>(HOME_SECTIONS);
+const DEFAULT_ORDER = TOOL_DEFS.map((tool) => tool.id);
 
-function uniqueTools(value: unknown): string[] {
-  if (!Array.isArray(value)) return [];
+function normalizeOrder(value: unknown): string[] {
   const seen = new Set<string>();
-  const result: string[] = [];
-  for (const id of value) {
-    if (typeof id !== 'string' || seen.has(id) || !toolDef(id)) continue;
-    seen.add(id);
-    result.push(id);
-    if (result.length >= MAX_SLOTS) break;
+  const ordered: string[] = [];
+  if (Array.isArray(value)) {
+    for (const id of value) {
+      if (typeof id !== 'string' || seen.has(id) || !toolDef(id)) continue;
+      seen.add(id);
+      ordered.push(id);
+    }
   }
-  return result;
+  for (const id of DEFAULT_ORDER) {
+    if (seen.has(id)) continue;
+    seen.add(id);
+    ordered.push(id);
+  }
+  return ordered;
 }
 
 interface HomePrefsState {
-  slots: string[];
-  favorites: string[];
+  order: string[];
   hiddenSections: HomeSection[];
   usage: Record<string, number[]>;
   dismissedSuggestions: string[];
-  addShortcut: (id: string) => void;
-  removeShortcut: (id: string) => void;
-  moveShortcut: (id: string, toIndex: number) => void;
-  toggleFavorite: (id: string) => void;
+  moveTool: (id: string, toIndex: number) => void;
   toggleSection: (section: HomeSection) => void;
   recordUsage: (id: string) => void;
   dismissSuggestion: (id: string) => void;
@@ -54,77 +57,21 @@ interface HomePrefsState {
 export const useHomePrefs = create<HomePrefsState>()(
   persist(
     (set) => ({
-      slots: [...DEFAULT_SLOTS],
-      favorites: [],
+      order: [...DEFAULT_ORDER],
       hiddenSections: [],
       usage: {},
       dismissedSuggestions: [],
 
-      addShortcut: (id) =>
+      moveTool: (id, toIndex) =>
         set((state) => {
-          if (!toolDef(id) || state.slots.includes(id) || state.slots.length >= MAX_SLOTS) {
-            return state;
-          }
-          return {
-            slots: [...state.slots, id],
-            favorites: state.favorites.includes(id) ? state.favorites : [...state.favorites, id],
-          };
-        }),
-
-      removeShortcut: (id) =>
-        set((state) => ({
-          slots: state.slots.filter((slot) => slot !== id),
-          favorites: state.favorites.filter((favorite) => favorite !== id),
-        })),
-
-      moveShortcut: (id, toIndex) =>
-        set((state) => {
-          const from = state.slots.indexOf(id);
+          const from = state.order.indexOf(id);
           if (from < 0) return state;
-          const to = Math.max(0, Math.min(state.slots.length - 1, toIndex));
+          const to = Math.max(0, Math.min(state.order.length - 1, toIndex));
           if (from === to) return state;
-          const next = [...state.slots];
+          const next = [...state.order];
           next.splice(from, 1);
           next.splice(to, 0, id);
-          return { slots: next };
-        }),
-
-      toggleFavorite: (id) =>
-        set((state) => {
-          if (!toolDef(id)) return state;
-          if (state.favorites.includes(id)) {
-            return {
-              favorites: state.favorites.filter((favorite) => favorite !== id),
-              slots: state.slots.filter((slot) => slot !== id),
-            };
-          }
-
-          const favorites = [...state.favorites, id];
-          if (state.slots.includes(id)) return { favorites };
-
-          const slots = [...state.slots];
-          if (slots.length < MAX_SLOTS) {
-            slots.push(id);
-            return { favorites, slots };
-          }
-
-          // Home cheia: a nova favorita substitui o último atalho que ainda não era favorito.
-          let target = -1;
-          for (let index = slots.length - 1; index >= 0; index -= 1) {
-            if (!state.favorites.includes(slots[index])) {
-              target = index;
-              break;
-            }
-          }
-          if (target < 0) target = slots.length - 1;
-          const removed = slots[target];
-          slots[target] = id;
-          return {
-            favorites: state.favorites.includes(removed)
-              ? favorites.filter((favorite) => favorite !== removed)
-              : favorites,
-            slots,
-          };
+          return { order: next };
         }),
 
       toggleSection: (section) =>
@@ -151,20 +98,18 @@ export const useHomePrefs = create<HomePrefsState>()(
 
       acceptSuggestion: (id) =>
         set((state) => {
-          if (!toolDef(id) || state.slots.includes(id) || state.slots.length >= MAX_SLOTS) {
-            return state;
-          }
-          return {
-            slots: [...state.slots, id],
-            favorites: state.favorites.includes(id) ? state.favorites : [...state.favorites, id],
-            dismissedSuggestions: state.dismissedSuggestions.filter((item) => item !== id),
-          };
+          if (!toolDef(id)) return state;
+          const dismissedSuggestions = state.dismissedSuggestions.filter((item) => item !== id);
+          const visible = state.order.slice(0, MAX_HOME_TOOLS);
+          if (visible.includes(id)) return { dismissedSuggestions };
+          const next = state.order.filter((item) => item !== id);
+          next.splice(MAX_HOME_TOOLS - 1, 0, id);
+          return { order: next, dismissedSuggestions };
         }),
 
       resetHome: () =>
         set({
-          slots: [...DEFAULT_SLOTS],
-          favorites: [],
+          order: [...DEFAULT_ORDER],
           hiddenSections: [],
           usage: {},
           dismissedSuggestions: [],
@@ -174,49 +119,29 @@ export const useHomePrefs = create<HomePrefsState>()(
       name: 'slycalc.home',
       storage: createJSONStorage(() => AsyncStorage),
       partialize: (state) => ({
-        slots: state.slots,
-        favorites: state.favorites,
+        order: state.order,
         hiddenSections: state.hiddenSections,
         usage: state.usage,
         dismissedSuggestions: state.dismissedSuggestions,
       }),
-      // Instalações antigas guardavam favoritos separados dos atalhos: reconcilia
-      // para que os favoritos persistidos também apareçam na Home.
+      // Migra o formato antigo (slots + favoritos) para a ordem única de ferramentas.
       merge: (persisted, current) => {
         if (!persisted || typeof persisted !== 'object') return current;
-        const raw = persisted as Partial<HomePrefsState>;
-        const mergedSlots = Array.isArray(raw.slots)
-          ? uniqueTools(raw.slots)
-          : [...current.slots];
-        const mergedFavorites: string[] = [];
-
-        for (const id of uniqueTools(raw.favorites)) {
-          if (mergedSlots.includes(id)) {
-            mergedFavorites.push(id);
-            continue;
-          }
-          if (mergedSlots.length < MAX_SLOTS) {
-            mergedSlots.push(id);
-            mergedFavorites.push(id);
-            continue;
-          }
-          let target = -1;
-          for (let index = mergedSlots.length - 1; index >= 0; index -= 1) {
-            if (!mergedFavorites.includes(mergedSlots[index])) {
-              target = index;
-              break;
-            }
-          }
-          if (target >= 0) {
-            mergedSlots[target] = id;
-            mergedFavorites.push(id);
-          }
+        const raw = persisted as Partial<HomePrefsState> & {
+          slots?: unknown;
+          favorites?: unknown;
+        };
+        let orderSource: unknown = raw.order;
+        if (!Array.isArray(raw.order)) {
+          const legacy: unknown[] = [];
+          if (Array.isArray(raw.slots)) legacy.push(...raw.slots);
+          if (Array.isArray(raw.favorites)) legacy.push(...raw.favorites);
+          orderSource = legacy;
         }
 
         return {
           ...current,
-          slots: mergedSlots,
-          favorites: mergedFavorites,
+          order: normalizeOrder(orderSource),
           hiddenSections: Array.isArray(raw.hiddenSections)
             ? raw.hiddenSections.filter(
                 (section): section is HomeSection =>
@@ -239,25 +164,24 @@ export const useHomePrefs = create<HomePrefsState>()(
 );
 
 interface SuggestionSource {
-  slots: string[];
+  order: string[];
   usage: Record<string, number[]>;
   dismissedSuggestions: string[];
   hiddenSections: HomeSection[];
 }
 
-/** HOME-006: ferramenta fora dos slots com ≥ 5 usos em 14 dias. */
+/** HOME-006: ferramenta fora dos 8 botões da Home com ≥ 5 usos em 14 dias. */
 export function suggestionFor(state: SuggestionSource, now = Date.now()): string | null {
   if (state.hiddenSections.includes('suggestion')) return null;
-  if (state.slots.length >= MAX_SLOTS) return null;
 
   const cutoff = now - USAGE_WINDOW_MS;
   let best: { id: string; count: number } | null = null;
 
-  for (const tool of TOOL_DEFS) {
-    if (state.slots.includes(tool.id) || state.dismissedSuggestions.includes(tool.id)) continue;
-    const count = (state.usage[tool.id] ?? []).filter((timestamp) => timestamp >= cutoff).length;
+  for (const id of state.order.slice(MAX_HOME_TOOLS)) {
+    if (state.dismissedSuggestions.includes(id)) continue;
+    const count = (state.usage[id] ?? []).filter((timestamp) => timestamp >= cutoff).length;
     if (count >= USAGE_THRESHOLD && (!best || count > best.count)) {
-      best = { id: tool.id, count };
+      best = { id, count };
     }
   }
 

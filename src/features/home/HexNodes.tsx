@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, Text } from 'react-native';
 
 import { useTranslation } from '@/i18n/useTranslation';
 import { fonts } from '@/theme/fonts';
-import { useHomePrefs } from './homePrefs';
+import { MAX_HOME_TOOLS, useHomePrefs } from './homePrefs';
 import { useHomeScale } from './HomeScale';
 import { Icon } from './icons';
 import { NODE_POSITIONS } from './layout';
@@ -14,11 +14,11 @@ export function HexNodes() {
   const s = useHomeScale();
   const router = useRouter();
   const { t } = useTranslation();
-  const slots = useHomePrefs((state) => state.slots);
+  const order = useHomePrefs((state) => state.order).slice(0, MAX_HOME_TOOLS);
 
   const nodes = NODE_POSITIONS.map((position, index) => ({
     position,
-    tool: toolDef(slots[index]),
+    tool: toolDef(order[index]),
   })).filter((node): node is { position: (typeof NODE_POSITIONS)[number]; tool: NonNullable<ReturnType<typeof toolDef>> } => Boolean(node.tool));
 
   return (

@@ -5,12 +5,12 @@ import { Alert, PanResponder, Pressable, StyleSheet, Text, View } from 'react-na
 import { Icon } from '@/features/home/icons';
 import {
   HOME_SECTIONS,
-  MAX_SLOTS,
+  MAX_HOME_TOOLS,
   suggestionFor,
   useHomePrefs,
   type HomeSection,
 } from '@/features/home/homePrefs';
-import { TOOL_DEFS, toolDef } from '@/features/home/tools';
+import { toolDef } from '@/features/home/tools';
 import { useTranslation } from '@/i18n/useTranslation';
 import { fonts } from '@/theme/fonts';
 import { useTheme } from '@/theme/themeStore';
@@ -18,17 +18,16 @@ import { colors, createThemedStyles, radius, spacing, withAlpha } from '@/theme/
 import { type } from '@/theme/typography';
 import { ToolHeader, ToolScreen, ToolScroll } from '@/features/tools/components';
 
-const ROW_STEP = 66;
+const ROW_STEP = 72;
 
-interface SlotRowProps {
+interface OrderRowProps {
   id: string;
   index: number;
   total: number;
   onMove: (id: string, index: number) => void;
-  onRemove: (id: string) => void;
 }
 
-function SlotRow({ id, index, total, onMove, onRemove }: SlotRowProps) {
+function OrderRow({ id, index, total, onMove }: OrderRowProps) {
   const { t } = useTranslation();
   const tool = toolDef(id);
   const [dragging, setDragging] = useState(false);
@@ -75,6 +74,7 @@ function SlotRow({ id, index, total, onMove, onRemove }: SlotRowProps) {
   );
 
   if (!tool) return null;
+  const onHome = index < MAX_HOME_TOOLS;
 
   return (
     <View style={[styles.slotRow, dragging && styles.slotRowDragging]}>
@@ -85,13 +85,14 @@ function SlotRow({ id, index, total, onMove, onRemove }: SlotRowProps) {
       <Text numberOfLines={1} style={styles.slotLabel}>
         {t(tool.labelKey)}
       </Text>
+      {onHome ? <Text style={styles.homeBadge}>{t('custom.homeBadge')}</Text> : null}
       <Pressable
         onPress={() => onMove(id, index - 1)}
         disabled={index === 0}
         accessibilityRole="button"
-        accessibilityLabel={t('custom.moveUp')}
-        hitSlop={6}
-        style={({ pressed }) => [styles.iconButton, (index === 0 || pressed) && { opacity: 0.35 }]}
+        accessibilityLabel={`${t('custom.moveUp')} ${t(tool.labelKey)}`}
+        hitSlop={4}
+        style={({ pressed }) => [styles.iconButton, (index === 0 || pressed) && { opacity: 0.4 }]}
       >
         <Text style={styles.iconGlyph}>↑</Text>
       </Pressable>
@@ -99,23 +100,14 @@ function SlotRow({ id, index, total, onMove, onRemove }: SlotRowProps) {
         onPress={() => onMove(id, index + 1)}
         disabled={index === total - 1}
         accessibilityRole="button"
-        accessibilityLabel={t('custom.moveDown')}
-        hitSlop={6}
+        accessibilityLabel={`${t('custom.moveDown')} ${t(tool.labelKey)}`}
+        hitSlop={4}
         style={({ pressed }) => [
           styles.iconButton,
-          (index === total - 1 || pressed) && { opacity: 0.35 },
+          (index === total - 1 || pressed) && { opacity: 0.4 },
         ]}
       >
         <Text style={styles.iconGlyph}>↓</Text>
-      </Pressable>
-      <Pressable
-        onPress={() => onRemove(id)}
-        accessibilityRole="button"
-        accessibilityLabel={t('custom.remove')}
-        hitSlop={6}
-        style={({ pressed }) => [styles.iconButton, pressed && { opacity: 0.5 }]}
-      >
-        <Icon name="trash" size={18} color={colors.pink} strokeWidth={1.7} />
       </Pressable>
     </View>
   );
@@ -126,29 +118,23 @@ export default function HomeCustomizeScreen() {
   const router = useRouter();
   const { t } = useTranslation();
 
-  const slots = useHomePrefs((state) => state.slots);
-  const favorites = useHomePrefs((state) => state.favorites);
+  const order = useHomePrefs((state) => state.order);
   const hiddenSections = useHomePrefs((state) => state.hiddenSections);
   const usage = useHomePrefs((state) => state.usage);
   const dismissedSuggestions = useHomePrefs((state) => state.dismissedSuggestions);
-  const addShortcut = useHomePrefs((state) => state.addShortcut);
-  const removeShortcut = useHomePrefs((state) => state.removeShortcut);
-  const moveShortcut = useHomePrefs((state) => state.moveShortcut);
-  const toggleFavorite = useHomePrefs((state) => state.toggleFavorite);
+  const moveTool = useHomePrefs((state) => state.moveTool);
   const toggleSection = useHomePrefs((state) => state.toggleSection);
   const dismissSuggestion = useHomePrefs((state) => state.dismissSuggestion);
   const acceptSuggestion = useHomePrefs((state) => state.acceptSuggestion);
   const resetHome = useHomePrefs((state) => state.resetHome);
 
   const suggestionId = suggestionFor({
-    slots,
+    order,
     usage,
     dismissedSuggestions,
     hiddenSections,
   });
   const suggestionTool = toolDef(suggestionId);
-  const available = TOOL_DEFS.filter((tool) => !slots.includes(tool.id));
-  const full = slots.length >= MAX_SLOTS;
 
   const confirmReset = () => {
     Alert.alert(t('custom.reset'), t('custom.resetConfirm'), [
@@ -199,76 +185,20 @@ export default function HomeCustomizeScreen() {
 
         <View style={styles.sectionHeader}>
           <Text style={styles.sectionTitle}>{t('custom.slotsSection')}</Text>
-          <Text style={styles.count}>{slots.length}/{MAX_SLOTS}</Text>
+          <Text style={styles.count}>{t('custom.homeCount', { count: MAX_HOME_TOOLS })}</Text>
         </View>
         <Text style={styles.hint}>{t('custom.slotsHint')}</Text>
 
-        {slots.length === 0 ? (
-          <Text style={styles.empty}>{t('custom.emptySlots')}</Text>
-        ) : (
-          <View style={styles.slotList}>
-            {slots.map((id, index) => (
-              <SlotRow
-                key={id}
-                id={id}
-                index={index}
-                total={slots.length}
-                onMove={moveShortcut}
-                onRemove={removeShortcut}
-              />
-            ))}
-          </View>
-        )}
-
-        <Text style={styles.sectionTitle}>{t('custom.availableSection')}</Text>
-        {full ? <Text style={styles.hint}>{t('custom.slotsFull')}</Text> : null}
-        <View style={styles.availableList}>
-          {available.map((tool) => (
-            <View key={tool.id} style={styles.availableRow}>
-              <Icon name={tool.icon} size={18} color={colors.cyan} strokeWidth={1.6} />
-              <Text style={styles.availableLabel}>{t(tool.labelKey)}</Text>
-              <Pressable
-                onPress={() => addShortcut(tool.id)}
-                disabled={full}
-                accessibilityRole="button"
-                accessibilityLabel={`${t('custom.add')} ${t(tool.labelKey)}`}
-                style={({ pressed }) => [
-                  styles.addButton,
-                  full && { opacity: 0.35 },
-                  pressed && { opacity: 0.7 },
-                ]}
-              >
-                <Text style={styles.addLabel}>{t('custom.add')}</Text>
-              </Pressable>
-            </View>
+        <View style={styles.slotList}>
+          {order.map((id, index) => (
+            <OrderRow
+              key={id}
+              id={id}
+              index={index}
+              total={order.length}
+              onMove={moveTool}
+            />
           ))}
-        </View>
-
-        <Text style={styles.sectionTitle}>{t('custom.favoritesSection')}</Text>
-        <Text style={styles.hint}>{t('custom.favoritesHint')}</Text>
-        <View style={styles.favoriteList}>
-          {TOOL_DEFS.map((tool) => {
-            const favorite = favorites.includes(tool.id);
-            return (
-              <Pressable
-                key={tool.id}
-                onPress={() => toggleFavorite(tool.id)}
-                accessibilityRole="checkbox"
-                accessibilityState={{ checked: favorite }}
-                accessibilityLabel={t(tool.labelKey)}
-                style={({ pressed }) => [styles.favoriteRow, pressed && { opacity: 0.65 }]}
-              >
-                <Icon name={tool.icon} size={18} color={colors.cyan} strokeWidth={1.6} />
-                <Text style={styles.availableLabel}>{t(tool.labelKey)}</Text>
-                <Icon
-                  name={favorite ? 'starFilled' : 'star'}
-                  size={20}
-                  color={favorite ? colors.gold : colors.violet}
-                  strokeWidth={1.6}
-                />
-              </Pressable>
-            );
-          })}
         </View>
 
         <Text style={styles.sectionTitle}>{t('custom.sectionsSection')}</Text>
@@ -355,6 +285,7 @@ const styles = createThemedStyles(() =>
       alignItems: 'center',
       justifyContent: 'space-between',
       marginTop: spacing.sm,
+      gap: spacing.sm,
     },
     sectionTitle: {
       ...type.sectionLabel,
@@ -364,7 +295,6 @@ const styles = createThemedStyles(() =>
     },
     count: { ...type.value, color: colors.textSecondary },
     hint: { ...type.bodySmall, color: colors.textSecondary },
-    empty: { ...type.bodySmall, color: colors.textMuted, marginVertical: spacing.sm },
     slotList: { marginTop: spacing.sm, gap: 8 },
     slotRow: {
       height: 64,
@@ -389,6 +319,16 @@ const styles = createThemedStyles(() =>
     },
     handleGlyph: { fontSize: 20, color: colors.textSecondary },
     slotLabel: { ...type.listTitle, color: colors.text, flex: 1 },
+    homeBadge: {
+      ...type.caption,
+      fontSize: 11,
+      color: colors.cyan,
+      borderWidth: 1,
+      borderColor: withAlpha(colors.cyanDeep, 0.5),
+      borderRadius: radius.sm,
+      paddingHorizontal: 6,
+      paddingVertical: 2,
+    },
     iconButton: {
       width: 44,
       height: 44,
@@ -396,37 +336,6 @@ const styles = createThemedStyles(() =>
       justifyContent: 'center',
     },
     iconGlyph: { fontSize: 20, color: colors.cyan },
-    availableList: { marginTop: spacing.xs },
-    availableRow: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: spacing.sm,
-      minHeight: 52,
-      paddingVertical: 8,
-      borderBottomWidth: 1,
-      borderBottomColor: withAlpha(colors.violetDeep, 0.18),
-    },
-    availableLabel: { ...type.body, color: colors.text, flex: 1 },
-    addButton: {
-      minHeight: 44,
-      justifyContent: 'center',
-      paddingHorizontal: 12,
-      paddingVertical: 8,
-      borderWidth: 1,
-      borderColor: withAlpha(colors.cyan, 0.6),
-      borderRadius: radius.sm,
-    },
-    addLabel: { ...type.caption, fontSize: 13, color: colors.cyan },
-    favoriteList: { marginTop: spacing.xs },
-    favoriteRow: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: spacing.sm,
-      minHeight: 48,
-      paddingVertical: 10,
-      borderBottomWidth: 1,
-      borderBottomColor: withAlpha(colors.violetDeep, 0.18),
-    },
     sectionRow: {
       flexDirection: 'row',
       alignItems: 'center',

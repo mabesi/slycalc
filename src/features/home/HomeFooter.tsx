@@ -29,31 +29,51 @@ export function HomeFooter({ onAllTools, onHistory, onCustomize }: HomeFooterPro
   return (
     <View style={[styles.footer, { left: 16 * s, right: 16 * s, bottom: 14 * s }]}>
       {showAllTools ? (
-        <Pressable
-          onPress={onAllTools}
-          accessibilityRole="button"
-          style={({ pressed }) => [
-            styles.allTools,
-            { height: 52 * s, borderRadius: 12 * s, opacity: pressed ? 0.8 : 1 },
-          ]}
-        >
-          <Text style={[styles.allToolsLabel, { fontSize: 22 * s }]}>{t('home.allTools')}</Text>
-          <Text style={[styles.chevron, { fontSize: 21 * s }]}>›</Text>
-        </Pressable>
+        <View style={[styles.allToolsRow, { gap: 8 * s }]}>
+          <Pressable
+            onPress={onAllTools}
+            accessibilityRole="button"
+            style={({ pressed }) => [
+              styles.allTools,
+              { height: 52 * s, borderRadius: 12 * s, opacity: pressed ? 0.8 : 1 },
+            ]}
+          >
+            <Text
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.8}
+              style={[styles.allToolsLabel, { fontSize: 22 * s }]}
+            >
+              {t('home.allTools')}
+            </Text>
+            <Text style={[styles.chevron, { fontSize: 21 * s }]}>›</Text>
+          </Pressable>
+          <Pressable
+            onPress={onCustomize}
+            accessibilityRole="button"
+            accessibilityLabel={t('home.customize')}
+            style={({ pressed }) => [
+              styles.customizeButton,
+              {
+                width: 52 * s,
+                height: 52 * s,
+                borderRadius: 12 * s,
+                opacity: pressed ? 0.75 : 1,
+              },
+            ]}
+          >
+            <Icon name="sliders" size={24 * s} color={colors.cyan} strokeWidth={1.7} />
+          </Pressable>
+        </View>
       ) : null}
 
       {showRecent ? (
         <>
           <View style={[styles.recentHeader, { marginTop: (showAllTools ? 14 : 0) * s }]}>
             <Text style={[styles.sectionLabel, { fontSize: 13 * s }]}>{t('home.recent')}</Text>
-            <View style={[styles.links, { gap: 12 * s }]}>
-              <Pressable onPress={onCustomize} hitSlop={8} style={styles.linkButton}>
-                <Text style={[styles.link, { fontSize: 12.5 * s }]}>{t('home.customize')}</Text>
-              </Pressable>
-              <Pressable onPress={onHistory} hitSlop={8} style={styles.linkButton}>
-                <Text style={[styles.link, { fontSize: 12.5 * s }]}>{t('home.viewHistory')}</Text>
-              </Pressable>
-            </View>
+            <Pressable onPress={onHistory} hitSlop={8} style={styles.linkButton}>
+              <Text style={[styles.link, { fontSize: 12.5 * s }]}>{t('home.viewHistory')}</Text>
+            </Pressable>
           </View>
 
           {recent.length > 0 ? (
@@ -93,11 +113,21 @@ export function HomeFooter({ onAllTools, onHistory, onCustomize }: HomeFooterPro
 
 const styles = createThemedStyles(() => StyleSheet.create({
   footer: { position: 'absolute' },
+  allToolsRow: { flexDirection: 'row', alignItems: 'center' },
   allTools: {
+    flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    gap: 8,
     paddingHorizontal: 14,
+    backgroundColor: withAlpha(colors.surfaceElevated, 0.86),
+    borderWidth: 1,
+    borderColor: withAlpha(colors.violetDeep, 0.5),
+  },
+  customizeButton: {
+    alignItems: 'center',
+    justifyContent: 'center',
     backgroundColor: withAlpha(colors.surfaceElevated, 0.86),
     borderWidth: 1,
     borderColor: withAlpha(colors.violetDeep, 0.5),
@@ -112,7 +142,6 @@ const styles = createThemedStyles(() => StyleSheet.create({
   },
   chevron: { color: colors.cyan, fontFamily: fonts.ui },
   recentHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  links: { flexDirection: 'row', alignItems: 'center' },
   sectionLabel: {
     fontFamily: fonts.mono,
     color: colors.cyan,

@@ -919,6 +919,21 @@
   - Favoritar/desfavoritar reflete imediatamente na Home ao voltar e persiste ao reabrir o app.
   - A proposta de app completo foi mantida; a sugestão de reduzir ferramentas ou dividir em apps separados foi recusada.
 
+## D69 — Ordem única de ferramentas no lugar de favoritos
+
+- **Data:** 20/12/2026
+- **Contexto:** o esquema de favoritar ferramentas no catálogo não funcionou como esperado pelos testadores; o comportamento desejado é controlar os botões da Home pela ordenação das ferramentas. O comando **Personalizar** também estava no bloco de histórico, embora seja relacionado às ferramentas.
+- **Decisões:**
+  - **Sem favoritos de ferramentas:** o store `slycalc.home` trocou `slots` + `favorites` por uma única lista `order` com as 11 ferramentas. Os favoritos de cálculos no histórico continuam existindo normalmente.
+  - **Primeiras 8 na Home:** os oito primeiros itens de `order` são renderizados nos botões da Home (Xen, hexágonos; Modern, atalhos) com o ícone e o nome de cada ferramenta. O catálogo também segue essa ordem, mantendo busca e categorias.
+  - **Personalizar:** a tela agora exibe uma única lista reordenável por arrastar ou setas, com selo **Home** nos 8 primeiros e sem seções de adicionar/remover/remover favoritos. A sugestão por uso move a ferramenta para a 8ª posição quando aceita.
+  - **Botão na Home:** o comando **Personalizar** virou um botão de ícone (`sliders`) ao lado de **Todas as ferramentas** na Home Xen e no tema Modern; deixou de aparecer no cabeçalho de histórico/recentes.
+  - **Migração:** instalações antigas têm `slots`/`favoritos` reconciliados para `order` (atalhos antigos primeiro, depois os demais na ordem padrão).
+- **Consequências:**
+  - Reordenar em Personalizar atualiza imediatamente os botões da Home e o catálogo, e persiste ao reabrir.
+  - Não há mais estrela de favorito no catálogo nem lista de favoritos em Personalizar.
+  - Versão `1.0.2` (versionCode `4`).
+
 ## Decisões técnicas tomadas por consequência (não entrevistadas)
 
 | ID | Decisão | Justificativa |

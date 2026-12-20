@@ -27,14 +27,3 @@ export function toolDef(id: string | null | undefined): ToolDef | undefined {
   return TOOL_DEFS.find((tool) => tool.id === id);
 }
 
-/** Slots 3 — padrão de fábrica (HOME-002). */
-export const DEFAULT_SLOTS = [
-  'descontos',
-  'comparador',
-  'divisao',
-  'parcelas',
-  'conversores',
-  'combustivel',
-  'regra3',
-  'orcamento',
-];

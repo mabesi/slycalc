@@ -20,6 +20,7 @@ export type IconName =
   | 'heart'
   | 'globe'
   | 'sliders'
+  | 'grid'
   | 'backspace'
   | 'help'
   | 'history'
@@ -128,6 +129,14 @@ export function Icon({ name, size = 24, color = colors.accent, strokeWidth = 1.6
         <>
           <Circle cx={12} cy={12} r={8.4} {...common} />
           <Path d="M3.6 12h16.8M12 3.6c2.6 2.4 2.6 14.4 0 16.8M12 3.6c-2.6 2.4-2.6 14.4 0 16.8" {...common} />
+        </>
+      )}
+      {name === 'grid' && (
+        <>
+          <Rect x={4} y={4} width={6.5} height={6.5} rx={1.4} {...common} />
+          <Rect x={13.5} y={4} width={6.5} height={6.5} rx={1.4} {...common} />
+          <Rect x={4} y={13.5} width={6.5} height={6.5} rx={1.4} {...common} />
+          <Rect x={13.5} y={13.5} width={6.5} height={6.5} rx={1.4} {...common} />
         </>
       )}
       {name === 'sliders' && (
