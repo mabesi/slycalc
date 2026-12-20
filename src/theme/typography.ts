@@ -19,33 +19,33 @@ function buildType(fonts: FontMap, modern: boolean) {
     },
     sectionLabel: {
       fontFamily: modern ? fonts.uiSemiBold : fonts.mono,
-      fontSize: 11,
+      fontSize: 12,
       letterSpacing: 1.4,
       textTransform: 'uppercase' as const,
     },
     listTitle: {
       fontFamily: fonts.syne,
-      fontSize: 15,
+      fontSize: 16,
       letterSpacing: 0.1,
     },
     body: {
       fontFamily: fonts.ui,
-      fontSize: 14,
-      lineHeight: 21,
+      fontSize: 15,
+      lineHeight: 22,
     },
     bodySmall: {
       fontFamily: fonts.ui,
-      fontSize: 13,
-      lineHeight: 19,
+      fontSize: 14,
+      lineHeight: 20,
     },
     controlLabel: {
       fontFamily: fonts.syne,
-      fontSize: 14,
+      fontSize: 15,
       letterSpacing: 0.2,
     },
     helper: {
       fontFamily: fonts.syne,
-      fontSize: 13,
+      fontSize: 14,
       letterSpacing: 0.2,
     },
     formula: {
@@ -55,17 +55,17 @@ function buildType(fonts: FontMap, modern: boolean) {
     },
     actionLink: {
       fontFamily: fonts.syne,
-      fontSize: 15,
+      fontSize: 16,
       letterSpacing: 0.1,
     },
     displayExpression: {
       fontFamily: fonts.mono,
-      fontSize: 13.5,
+      fontSize: 14.5,
     },
     caption: {
       fontFamily: fonts.syne,
-      fontSize: 11,
-      lineHeight: 15,
+      fontSize: 12,
+      lineHeight: 17,
     },
     value: {
       fontFamily: fonts.monoMedium,
@@ -78,7 +78,7 @@ function buildType(fonts: FontMap, modern: boolean) {
     },
     button: {
       fontFamily: fonts.uiSemiBold,
-      fontSize: 15,
+      fontSize: 16,
     },
   };
 }

@@ -904,6 +904,21 @@
   - **Correção:** o build inicial do padrão Xen escuro saiu como `1.0.0` (versionCode 1), mas o correto era `versionCode 2`; a release foi reemitida e os artefatos `vc1` foram substituídos por `vc2`.
   - Scripts e regra documentados no README e em `specs/14_publicacao_play.md`.
 
+## D68 — Ajustes de feedback dos testadores (1.0.1, versionCode 3)
+
+- **Data:** 20/12/2026
+- **Contexto:** feedbacks apontaram contraste baixo em textos secundários, fontes pequenas e botões com área de toque curta; dúvida sobre quando o histórico salva; e favoritos que não refletiam nos botões da Home.
+- **Decisões:**
+  - **Contraste e legibilidade:** `textSecondary` e `textMuted` foram clareados nos temas escuros e escurecidos nos temas claros, mantendo o matiz de cada tema; a auditoria de contraste passou a cobrir também `surfaceElevated` e `panel`. A escala tipográfica subiu os corpos pequenos (legendas 12 px, corpo 15 px, textos de ferramentas 15–16 px) e os botões ganharam área mínima de toque de 44 px (ícones, chips, passos, estrelas, lixeiras e links da Home).
+  - **Histórico:** confirmado que os cálculos são gravados no SQLite ao tocar em `=` (calculadora) ou em **Salvar** (ferramentas), sem erro de gravação; a tela de histórico agora também carrega o store ao abrir e explica no estado vazio como salvar em cada caso. A ajuda ganhou uma nota fixa em cada ferramenta explicando que **Salvar** guarda no histórico, e o tópico Histórico distingue `=` de **Salvar**.
+  - **Favoritos na Home:** favoritar/desfavoritar no catálogo ou em Personalizar agora adiciona/remove o botão nos atalhos da Home (limite de 8; quando cheio, a nova favorita substitui o último atalho não favorito). A preferência continua persistida em `slycalc.home`; estados antigos com favoritos fora dos atalhos são reconciliados na hidratação.
+- **Consequências:**
+  - Versão `1.0.1` (versionCode `3`), gerada com assinatura e IDs de produção.
+  - Textos secundários e legendas ficam mais legíveis em claro e escuro; toques acidentais diminuem.
+  - O estado vazio do histórico e a ajuda deixam claro quando o cálculo é salvo.
+  - Favoritar/desfavoritar reflete imediatamente na Home ao voltar e persiste ao reabrir o app.
+  - A proposta de app completo foi mantida; a sugestão de reduzir ferramentas ou dividir em apps separados foi recusada.
+
 ## Decisões técnicas tomadas por consequência (não entrevistadas)
 
 | ID | Decisão | Justificativa |

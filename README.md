@@ -22,7 +22,7 @@
 - **Margem** com custo/preço, custo/margem e preço/margem.
 - **Datas** com diferença, soma/subtração de períodos e idade.
 - **Áreas** para retângulo, círculo e triângulo, com vãos, tinta e piso.
-- **Histórico** em SQLite, com busca, favoritos, filtros por categoria/ferramenta, seleção múltipla, reabertura preenchida na ferramenta de origem, ordenação por recentes/favoritos, exclusão, limite configurável (padrão 2.000, preservando favoritos) e exportação CSV/TXT/PDF.
+- **Histórico** em SQLite, salvo com `=` na calculadora ou **Salvar** nas ferramentas, com busca, favoritos, filtros por categoria/ferramenta, seleção múltipla, reabertura preenchida na ferramenta de origem, ordenação por recentes/favoritos, exclusão, limite configurável (padrão 2.000, preservando favoritos) e exportação CSV/TXT/PDF.
 - **Backup JSON** com escolha de categorias (histórico, favoritos, preferências), checksum SHA-256 e importação por mesclar ou substituir.
 - **Catálogo de ferramentas** com busca, 5 categorias e favoritos no topo.
 - **Ajuda em accordion** com conteúdo didático em português, inglês e espanhol.
@@ -30,7 +30,7 @@
 - **Câmbio online opcional** com cache de 12 h, origem/data e fallback de provedor.
 - **Doação por link externo**, sem pagamento in-app; o coração da Home pulsa em intervalos aleatórios.
 - **Quatro temas** (Neon Xen, Modern, Ember e Orchid), cada um com modo escuro, claro e a opção de seguir o sistema.
-- **Home personalizável**: até 8 atalhos reordenáveis por arrastar, ferramentas favoritas no topo do catálogo, seções ocultáveis, sugestões por uso (≥ 5 usos em 14 dias) e restauração do padrão.
+- **Home personalizável**: até 8 atalhos reordenáveis por arrastar, favoritos sincronizados com a Home e no topo do catálogo, seções ocultáveis, sugestões por uso (≥ 5 usos em 14 dias) e restauração do padrão.
 - **Anúncio recompensado** opcional somente na tela de doação, sempre não personalizado.
 
 ## 🛠️ Tecnologias

@@ -180,7 +180,7 @@ const styles = createThemedStyles(() => StyleSheet.create({
   note: { ...type.bodySmall, color: colors.violet, textAlign: 'center' },
   button: {
     marginTop: spacing.md,
-    height: 46,
+    height: 48,
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: radius.sm,
@@ -189,6 +189,6 @@ const styles = createThemedStyles(() => StyleSheet.create({
     backgroundColor: withAlpha(colors.cyanShadow, 0.14),
   },
   label: { ...type.button, color: colors.cyanSoft },
-  privacy: { marginTop: spacing.sm, alignItems: 'center', paddingVertical: 4 },
+  privacy: { minHeight: 44, marginTop: spacing.sm, alignItems: 'center', justifyContent: 'center', paddingVertical: 8 },
   privacyLabel: { ...type.bodySmall, color: colors.textMuted, textDecorationLine: 'underline' },
 }));

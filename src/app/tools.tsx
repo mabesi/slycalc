@@ -60,7 +60,7 @@ export default function ToolsScreen() {
           style={styles.searchInput}
         />
         {query ? (
-          <Pressable onPress={() => setQuery('')} hitSlop={8} accessibilityLabel={t('history.clearSearch')}>
+          <Pressable onPress={() => setQuery('')} accessibilityLabel={t('history.clearSearch')} style={styles.searchClearButton}>
             <Text style={styles.searchClear}>×</Text>
           </Pressable>
         ) : null}
@@ -132,8 +132,8 @@ const styles = createThemedStyles(() => StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.bg, paddingHorizontal: spacing.lg },
   header: { height: 64, flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   back: {
-    width: 36,
-    height: 36,
+    width: 44,
+    height: 44,
     borderRadius: radius.sm,
     alignItems: 'center',
     justifyContent: 'center',
@@ -161,11 +161,13 @@ const styles = createThemedStyles(() => StyleSheet.create({
   searchInput: {
     flex: 1,
     fontFamily: fonts.ui,
-    fontSize: 14,
+    fontSize: 15,
     color: colors.text,
+    minHeight: 44,
     paddingVertical: spacing.sm,
   },
-  searchClear: { color: colors.pink, fontSize: 22 },
+  searchClear: { color: colors.pink, fontSize: 24 },
+  searchClearButton: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   empty: { ...type.bodySmall, color: colors.textMuted, textAlign: 'center', paddingVertical: spacing.xl },
   row: {
     flexDirection: 'row',
@@ -182,7 +184,7 @@ const styles = createThemedStyles(() => StyleSheet.create({
     paddingLeft: spacing.sm,
     paddingRight: spacing.xs,
   },
-  star: { paddingHorizontal: spacing.sm, paddingVertical: 14 },
+  star: { width: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
   rowIcon: {
     width: 42,
     height: 42,

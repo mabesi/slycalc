@@ -31,20 +31,20 @@ function buildToolType(fonts: FontMap, modern: boolean) {
     },
     section: {
       fontFamily: modern ? fonts.uiSemiBold : fonts.mono,
-      fontSize: 13,
+      fontSize: 14,
       letterSpacing: 1.4,
       textTransform: 'uppercase' as const,
     },
     formulaLabel: {
       fontFamily: modern ? fonts.uiSemiBold : fonts.mono,
-      fontSize: 14.5,
+      fontSize: 15,
       letterSpacing: 1.3,
       textTransform: 'uppercase' as const,
     },
     formula: {
       fontFamily: fonts.mono,
-      fontSize: 14,
-      lineHeight: 20,
+      fontSize: 15,
+      lineHeight: 21,
     },
     action: {
       fontFamily: fonts.uiSemiBold,

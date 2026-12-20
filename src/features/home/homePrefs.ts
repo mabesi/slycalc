@@ -19,6 +19,21 @@ export const HOME_SECTIONS = [
 
 export type HomeSection = (typeof HOME_SECTIONS)[number];
 
+const VALID_SECTIONS = new Set<string>(HOME_SECTIONS);
+
+function uniqueTools(value: unknown): string[] {
+  if (!Array.isArray(value)) return [];
+  const seen = new Set<string>();
+  const result: string[] = [];
+  for (const id of value) {
+    if (typeof id !== 'string' || seen.has(id) || !toolDef(id)) continue;
+    seen.add(id);
+    result.push(id);
+    if (result.length >= MAX_SLOTS) break;
+  }
+  return result;
+}
+
 interface HomePrefsState {
   slots: string[];
   favorites: string[];
@@ -50,11 +65,17 @@ export const useHomePrefs = create<HomePrefsState>()(
           if (!toolDef(id) || state.slots.includes(id) || state.slots.length >= MAX_SLOTS) {
             return state;
           }
-          return { slots: [...state.slots, id] };
+          return {
+            slots: [...state.slots, id],
+            favorites: state.favorites.includes(id) ? state.favorites : [...state.favorites, id],
+          };
         }),
 
       removeShortcut: (id) =>
-        set((state) => ({ slots: state.slots.filter((slot) => slot !== id) })),
+        set((state) => ({
+          slots: state.slots.filter((slot) => slot !== id),
+          favorites: state.favorites.filter((favorite) => favorite !== id),
+        })),
 
       moveShortcut: (id, toIndex) =>
         set((state) => {
@@ -71,9 +92,39 @@ export const useHomePrefs = create<HomePrefsState>()(
       toggleFavorite: (id) =>
         set((state) => {
           if (!toolDef(id)) return state;
-          return state.favorites.includes(id)
-            ? { favorites: state.favorites.filter((favorite) => favorite !== id) }
-            : { favorites: [...state.favorites, id] };
+          if (state.favorites.includes(id)) {
+            return {
+              favorites: state.favorites.filter((favorite) => favorite !== id),
+              slots: state.slots.filter((slot) => slot !== id),
+            };
+          }
+
+          const favorites = [...state.favorites, id];
+          if (state.slots.includes(id)) return { favorites };
+
+          const slots = [...state.slots];
+          if (slots.length < MAX_SLOTS) {
+            slots.push(id);
+            return { favorites, slots };
+          }
+
+          // Home cheia: a nova favorita substitui o último atalho que ainda não era favorito.
+          let target = -1;
+          for (let index = slots.length - 1; index >= 0; index -= 1) {
+            if (!state.favorites.includes(slots[index])) {
+              target = index;
+              break;
+            }
+          }
+          if (target < 0) target = slots.length - 1;
+          const removed = slots[target];
+          slots[target] = id;
+          return {
+            favorites: state.favorites.includes(removed)
+              ? favorites.filter((favorite) => favorite !== removed)
+              : favorites,
+            slots,
+          };
         }),
 
       toggleSection: (section) =>
@@ -105,6 +156,7 @@ export const useHomePrefs = create<HomePrefsState>()(
           }
           return {
             slots: [...state.slots, id],
+            favorites: state.favorites.includes(id) ? state.favorites : [...state.favorites, id],
             dismissedSuggestions: state.dismissedSuggestions.filter((item) => item !== id),
           };
         }),
@@ -128,6 +180,60 @@ export const useHomePrefs = create<HomePrefsState>()(
         usage: state.usage,
         dismissedSuggestions: state.dismissedSuggestions,
       }),
+      // Instalações antigas guardavam favoritos separados dos atalhos: reconcilia
+      // para que os favoritos persistidos também apareçam na Home.
+      merge: (persisted, current) => {
+        if (!persisted || typeof persisted !== 'object') return current;
+        const raw = persisted as Partial<HomePrefsState>;
+        const mergedSlots = Array.isArray(raw.slots)
+          ? uniqueTools(raw.slots)
+          : [...current.slots];
+        const mergedFavorites: string[] = [];
+
+        for (const id of uniqueTools(raw.favorites)) {
+          if (mergedSlots.includes(id)) {
+            mergedFavorites.push(id);
+            continue;
+          }
+          if (mergedSlots.length < MAX_SLOTS) {
+            mergedSlots.push(id);
+            mergedFavorites.push(id);
+            continue;
+          }
+          let target = -1;
+          for (let index = mergedSlots.length - 1; index >= 0; index -= 1) {
+            if (!mergedFavorites.includes(mergedSlots[index])) {
+              target = index;
+              break;
+            }
+          }
+          if (target >= 0) {
+            mergedSlots[target] = id;
+            mergedFavorites.push(id);
+          }
+        }
+
+        return {
+          ...current,
+          slots: mergedSlots,
+          favorites: mergedFavorites,
+          hiddenSections: Array.isArray(raw.hiddenSections)
+            ? raw.hiddenSections.filter(
+                (section): section is HomeSection =>
+                  typeof section === 'string' && VALID_SECTIONS.has(section),
+              )
+            : current.hiddenSections,
+          usage:
+            raw.usage && typeof raw.usage === 'object' && !Array.isArray(raw.usage)
+              ? raw.usage
+              : current.usage,
+          dismissedSuggestions: Array.isArray(raw.dismissedSuggestions)
+            ? raw.dismissedSuggestions.filter(
+                (id): id is string => typeof id === 'string' && Boolean(toolDef(id)),
+              )
+            : current.dismissedSuggestions,
+        };
+      },
     },
   ),
 );

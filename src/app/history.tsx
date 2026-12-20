@@ -1,5 +1,5 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Alert, FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -29,6 +29,7 @@ export default function HistoryScreen() {
   const params = useLocalSearchParams<{ tool?: string }>();
   const { t, locale, decimalSeparator } = useTranslation();
   const items = useHistoryStore((state) => state.items);
+  const load = useHistoryStore((state) => state.load);
   const remove = useHistoryStore((state) => state.remove);
   const toggleFavorite = useHistoryStore((state) => state.toggleFavorite);
   const removeMany = useHistoryStore((state) => state.removeMany);
@@ -44,6 +45,10 @@ export default function HistoryScreen() {
   const [toolFilter, setToolFilter] = useState<string | null>(initialTool);
   const [selecting, setSelecting] = useState(false);
   const [selected, setSelected] = useState<Set<number>>(new Set());
+
+  useEffect(() => {
+    void load();
+  }, [load]);
 
   const filtered = useMemo(() => {
     const term = query.trim().toLowerCase();
@@ -179,8 +184,7 @@ export default function HistoryScreen() {
               onPress={() => setQuery('')}
               accessibilityRole="button"
               accessibilityLabel={t('history.clearSearch')}
-              hitSlop={10}
-              style={({ pressed }) => pressed && { opacity: 0.6 }}
+              style={({ pressed }) => [styles.searchClearButton, pressed && { opacity: 0.6 }]}
             >
               <Text style={styles.searchClear}>×</Text>
             </Pressable>
@@ -302,14 +306,22 @@ export default function HistoryScreen() {
       {items.length === 0 ? (
         <View style={styles.empty}>
           <Text style={styles.emptyTitle}>{t('home.noRecent')}</Text>
-          <Text style={styles.emptyHint}>{t('home.recentHint')}</Text>
+          <Text style={styles.emptyHint}>
+            {toolFilter ? t('history.emptyToolHint') : t('history.emptySaveHint')}
+          </Text>
         </View>
       ) : filtered.length === 0 ? (
         <View style={styles.empty}>
           <Text style={styles.emptyTitle}>
             {filter === 'favorites' ? t('history.noFavorites') : t('history.noResults')}
           </Text>
-          <Text style={styles.emptyHint}>{filter === 'favorites' ? '' : query}</Text>
+          <Text style={styles.emptyHint}>
+            {filter === 'favorites'
+              ? ''
+              : toolFilter && !query
+                ? t('history.emptyToolHint')
+                : query}
+          </Text>
         </View>
       ) : (
         <FlatList
@@ -366,7 +378,7 @@ export default function HistoryScreen() {
                 accessibilityLabel={
                   item.isFavorite ? t('history.unfavorite') : t('history.favorite')
                 }
-                hitSlop={8}
+                hitSlop={4}
                 style={({ pressed }) => [styles.starButton, pressed && { opacity: 0.5 }]}
               >
                 <Icon
@@ -382,8 +394,8 @@ export default function HistoryScreen() {
                 onPress={() => void remove(item.id)}
                 accessibilityRole="button"
                 accessibilityLabel="Excluir"
-                hitSlop={10}
-                style={({ pressed }) => pressed && { opacity: 0.5 }}
+                hitSlop={4}
+                style={({ pressed }) => [styles.rowDeleteButton, pressed && { opacity: 0.5 }]}
               >
                 <Text style={styles.rowDelete}>×</Text>
               </Pressable>
@@ -402,8 +414,8 @@ const styles = createThemedStyles(() => StyleSheet.create({
   header: { height: 64, flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   spacer: { flex: 1 },
   iconButton: {
-    width: 36,
-    height: 36,
+    width: 44,
+    height: 44,
     borderRadius: radius.sm,
     alignItems: 'center',
     justifyContent: 'center',
@@ -434,11 +446,13 @@ const styles = createThemedStyles(() => StyleSheet.create({
   searchInput: {
     flex: 1,
     fontFamily: fonts.ui,
-    fontSize: 14,
+    fontSize: 15,
     color: colors.text,
+    minHeight: 44,
     paddingVertical: spacing.sm,
   },
-  searchClear: { color: colors.pink, fontSize: 22 },
+  searchClear: { color: colors.pink, fontSize: 24 },
+  searchClearButton: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   filterRow: {
     marginTop: spacing.sm,
     flexDirection: 'row',
@@ -447,14 +461,16 @@ const styles = createThemedStyles(() => StyleSheet.create({
     gap: spacing.sm,
   },
   sortButton: {
-    paddingHorizontal: spacing.sm,
+    minHeight: 44,
+    justifyContent: 'center',
+    paddingHorizontal: 10,
     paddingVertical: 6,
     borderWidth: 1,
     borderColor: withAlpha(colors.cyan, 0.5),
     borderRadius: radius.sm,
   },
-  sortLabel: { ...type.caption, color: colors.cyan },
-  selectButton: { paddingVertical: 6, paddingHorizontal: 4 },
+  sortLabel: { ...type.caption, fontSize: 13, color: colors.cyan },
+  selectButton: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 6 },
   selectLabel: { ...type.controlLabel, color: colors.cyan },
   selectionBar: {
     flexDirection: 'row',
@@ -466,13 +482,13 @@ const styles = createThemedStyles(() => StyleSheet.create({
     borderBottomColor: withAlpha(colors.cyanDeep, 0.45),
   },
   selectionCount: { ...type.controlLabel, color: colors.text, flex: 1 },
-  selectionAction: { paddingVertical: 4 },
+  selectionAction: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 4 },
   selectionDelete: { ...type.controlLabel, color: colors.pink },
   selectionCancel: { ...type.controlLabel, color: colors.cyan },
   rowSelected: { borderColor: withAlpha(colors.cyanDeep, 0.8), backgroundColor: withAlpha(colors.cyanShadow, 0.14) },
   checkbox: {
-    width: 26,
-    height: 26,
+    width: 28,
+    height: 28,
     borderWidth: 1,
     borderColor: withAlpha(colors.cyanDeep, 0.6),
     alignItems: 'center',
@@ -481,7 +497,8 @@ const styles = createThemedStyles(() => StyleSheet.create({
   },
   checkboxOn: { backgroundColor: colors.cyan, borderColor: colors.cyan },
   checkmark: { color: colors.onAccent, fontFamily: fonts.uiSemiBold, fontSize: 16 },
-  starButton: { paddingHorizontal: 6 },
+  starButton: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+  rowDeleteButton: { width: 40, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -494,8 +511,8 @@ const styles = createThemedStyles(() => StyleSheet.create({
   },
   rowMain: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: spacing.md, minWidth: 0 },
   rowIcon: {
-    width: 36,
-    height: 36,
+    width: 42,
+    height: 42,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
@@ -505,11 +522,11 @@ const styles = createThemedStyles(() => StyleSheet.create({
   rowBody: { flex: 1, minWidth: 0 },
   rowContext: {
     fontFamily: fonts.syne,
-    fontSize: 12,
+    fontSize: 13,
     color: colors.cyan,
     marginBottom: 2,
   },
-  rowExpression: { fontFamily: fonts.syne, fontSize: 13.5, color: colors.violet },
+  rowExpression: { fontFamily: fonts.syne, fontSize: 14.5, color: colors.violet },
   rowValue: {
     fontFamily: fonts.monoMedium,
     fontSize: 17,
@@ -519,8 +536,8 @@ const styles = createThemedStyles(() => StyleSheet.create({
     marginTop: 2,
   },
   rowChevron: { color: colors.cyan, fontSize: 18 },
-  rowDelete: { color: colors.pink, fontSize: 22, paddingHorizontal: 4 },
-  empty: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: spacing.sm },
-  emptyTitle: { fontFamily: fonts.syne, fontSize: 13, color: colors.violet },
-  emptyHint: { fontFamily: fonts.syne, fontSize: 10, color: colors.violetDeep },
+  rowDelete: { color: colors.pink, fontSize: 24 },
+  empty: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: spacing.sm, paddingHorizontal: spacing.md },
+  emptyTitle: { fontFamily: fonts.syne, fontSize: 15, color: colors.textSecondary, textAlign: 'center' },
+  emptyHint: { fontFamily: fonts.syne, fontSize: 13, lineHeight: 19, color: colors.textMuted, textAlign: 'center' },
 }));

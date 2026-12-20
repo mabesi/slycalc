@@ -127,6 +127,7 @@ export default function CalculatorScreen() {
           onPress={() => setStepsOpen(true)}
           disabled={steps.length === 0}
           accessibilityRole="button"
+          hitSlop={10}
           style={styles.stepsLink}
         >
           <Text style={[styles.stepsText, steps.length === 0 && { opacity: 0.35 }]}>
@@ -284,8 +285,8 @@ const styles = createThemedStyles(() => StyleSheet.create({
   header: { height: 64, flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   spacer: { flex: 1 },
   iconButton: {
-    width: 36,
-    height: 36,
+    width: 44,
+    height: 44,
     borderRadius: radius.sm,
     alignItems: 'center',
     justifyContent: 'center',
@@ -317,8 +318,8 @@ const styles = createThemedStyles(() => StyleSheet.create({
     left: 10,
   },
   session: { marginTop: spacing.md },
-  sessionLabel: { ...type.sectionLabel, fontSize: 12, color: colors.cyan, marginBottom: 4 },
-  sessionRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 8 },
+  sessionLabel: { ...type.sectionLabel, fontSize: 13, color: colors.cyan, marginBottom: 4 },
+  sessionRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', minHeight: 44, paddingVertical: 10 },
   sessionExpr: { ...type.controlLabel, color: colors.violet, flex: 1, marginRight: 10 },
   sessionValue: { ...type.value, color: colors.gold },
   value: {
@@ -331,7 +332,7 @@ const styles = createThemedStyles(() => StyleSheet.create({
     letterSpacing: -1,
     marginTop: 4,
   },
-  stepsLink: { position: 'absolute', right: 16, bottom: 8 },
+  stepsLink: { position: 'absolute', right: 12, bottom: 4, paddingHorizontal: 6, paddingVertical: 4 },
   stepsText: {
     ...type.actionLink,
     color: colors.cyanSoft,
@@ -341,7 +342,7 @@ const styles = createThemedStyles(() => StyleSheet.create({
   memoryRow: { flexDirection: 'row', gap: 6, marginTop: spacing.md },
   memoryKey: {
     flex: 1,
-    height: 38,
+    height: 44,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: withAlpha(colors.violetShadow, 0.18),
@@ -352,7 +353,7 @@ const styles = createThemedStyles(() => StyleSheet.create({
   sciRow: { flexDirection: 'row', gap: 6, marginTop: 8 },
   sciKey: {
     flex: 1,
-    height: 46,
+    height: 48,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: withAlpha(colors.cyanShadow, 0.14),
@@ -392,7 +393,7 @@ const styles = createThemedStyles(() => StyleSheet.create({
     marginBottom: spacing.md,
   },
   stepRow: { flexDirection: 'row', gap: spacing.md, marginBottom: spacing.sm },
-  stepNumber: { ...type.caption, fontSize: 13, color: colors.pink, width: 20 },
+  stepNumber: { ...type.caption, fontSize: 14, color: colors.pink, width: 22 },
   stepText: { ...type.formula, color: colors.violetSoft, flex: 1 },
   formulaBox: {
     marginTop: spacing.md,
@@ -401,6 +402,6 @@ const styles = createThemedStyles(() => StyleSheet.create({
     borderLeftColor: colors.pinkDeep,
     backgroundColor: withAlpha(colors.violetShadow, 0.16),
   },
-  formulaLabel: { ...type.sectionLabel, fontSize: 12, color: colors.pink },
+  formulaLabel: { ...type.sectionLabel, fontSize: 13, color: colors.pink },
   formulaText: { ...type.formula, color: colors.violetSoft, marginTop: 4 },
 }));

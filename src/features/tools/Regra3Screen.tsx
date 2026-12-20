@@ -261,8 +261,8 @@ export function Regra3Screen() {
 const styles = createThemedStyles(() => StyleSheet.create({
   hint: {
     ...toolType.body,
-    fontSize: 14,
-    lineHeight: 20,
+    fontSize: 15,
+    lineHeight: 21,
     color: colors.violet,
     marginTop: spacing.sm,
   },

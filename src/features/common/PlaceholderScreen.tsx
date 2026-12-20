@@ -42,8 +42,8 @@ const styles = createThemedStyles(() => StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.bg, paddingHorizontal: spacing.lg },
   header: { height: 64, flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   back: {
-    width: 36,
-    height: 36,
+    width: 44,
+    height: 44,
     borderRadius: radius.sm,
     alignItems: 'center',
     justifyContent: 'center',
@@ -62,7 +62,7 @@ const styles = createThemedStyles(() => StyleSheet.create({
   body: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: spacing.sm },
   kicker: {
     fontFamily: fonts.mono,
-    fontSize: 11,
+    fontSize: 12,
     letterSpacing: 1.6,
     textTransform: 'uppercase',
     color: colors.cyan,
@@ -73,8 +73,8 @@ const styles = createThemedStyles(() => StyleSheet.create({
     maxWidth: 280,
     textAlign: 'center',
     fontFamily: fonts.ui,
-    fontSize: 14,
-    lineHeight: 21,
+    fontSize: 15,
+    lineHeight: 22,
     color: colors.violet,
   },
 }));

@@ -65,7 +65,7 @@ export function PrismDisplay({ expression, value, error, onPress }: PrismDisplay
           { top: 253 * s, height: 24 * s, opacity: pressed ? 0.6 : 1 },
         ]}
       >
-        <Text style={[styles.hintLabel, { fontSize: 11 * s }]}>
+        <Text style={[styles.hintLabel, { fontSize: 12.5 * s }]}>
           {t('home.openCalc')} ›
         </Text>
       </Pressable>

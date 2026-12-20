@@ -23,14 +23,14 @@ interface HeaderButtonProps {
 
 function HeaderButton({ icon, label, color, left, right, onPress }: HeaderButtonProps) {
   const s = useHomeScale();
-  const size = 30 * s;
+  const size = 34 * s;
 
   return (
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={label}
-      hitSlop={8}
+      hitSlop={10}
       style={({ pressed }) => [
         styles.button,
         { left, right, top: 18 * s, width: size, height: size, opacity: pressed ? 0.6 : 1 },
@@ -78,7 +78,7 @@ export function HomeHeader({ onLanguage }: HomeHeaderProps) {
           right: 0,
           textAlign: 'center',
           fontFamily: fonts.ui,
-          fontSize: 10.5 * s,
+          fontSize: 11.5 * s,
           letterSpacing: 0.6,
           color: colors.cyanSoft,
         }}
@@ -90,28 +90,28 @@ export function HomeHeader({ onLanguage }: HomeHeaderProps) {
         icon="globe"
         left={14 * s}
         onPress={onLanguage}
-        label="Idioma"
+        label={t('language.title')}
         color={colors.cyan}
       />
       <HeaderButton
         icon="heart"
         left={49 * s}
         onPress={() => router.push('/donate')}
-        label="Apoiar"
+        label={t('donation.title')}
         color={colors.heart}
       />
       <HeaderButton
         icon="help"
         right={49 * s}
         onPress={() => router.push('/help')}
-        label="Ajuda"
+        label={t('help.title')}
         color={colors.cyan}
       />
       <HeaderButton
         icon="sliders"
         right={14 * s}
         onPress={() => router.push('/settings')}
-        label="Configurações"
+        label={t('settings.title')}
         color={colors.cyan}
       />
     </>

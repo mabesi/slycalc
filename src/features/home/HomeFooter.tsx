@@ -45,13 +45,13 @@ export function HomeFooter({ onAllTools, onHistory, onCustomize }: HomeFooterPro
       {showRecent ? (
         <>
           <View style={[styles.recentHeader, { marginTop: (showAllTools ? 14 : 0) * s }]}>
-            <Text style={[styles.sectionLabel, { fontSize: 12 * s }]}>{t('home.recent')}</Text>
+            <Text style={[styles.sectionLabel, { fontSize: 13 * s }]}>{t('home.recent')}</Text>
             <View style={[styles.links, { gap: 12 * s }]}>
-              <Pressable onPress={onCustomize} hitSlop={8}>
-                <Text style={[styles.link, { fontSize: 11 * s }]}>{t('home.customize')}</Text>
+              <Pressable onPress={onCustomize} hitSlop={8} style={styles.linkButton}>
+                <Text style={[styles.link, { fontSize: 12.5 * s }]}>{t('home.customize')}</Text>
               </Pressable>
-              <Pressable onPress={onHistory} hitSlop={8}>
-                <Text style={[styles.link, { fontSize: 11 * s }]}>{t('home.viewHistory')}</Text>
+              <Pressable onPress={onHistory} hitSlop={8} style={styles.linkButton}>
+                <Text style={[styles.link, { fontSize: 12.5 * s }]}>{t('home.viewHistory')}</Text>
               </Pressable>
             </View>
           </View>
@@ -73,7 +73,7 @@ export function HomeFooter({ onAllTools, onHistory, onCustomize }: HomeFooterPro
               <Text style={[styles.chipValue, { fontSize: 17.5 * s }]}>
                 {formatValue(item.value, decimalSeparator)}
               </Text>
-              <Text numberOfLines={1} style={[styles.chipLabel, { fontSize: 12.5 * s }]}>
+              <Text numberOfLines={1} style={[styles.chipLabel, { fontSize: 13.5 * s }]}>
                 {item.label}
               </Text>
             </Pressable>
@@ -81,8 +81,8 @@ export function HomeFooter({ onAllTools, onHistory, onCustomize }: HomeFooterPro
         </View>
       ) : (
         <View style={[styles.empty, { marginTop: 8 * s, padding: 12 * s, borderRadius: 12 * s }]}>
-          <Text style={[styles.emptyTitle, { fontSize: 12.5 * s }]}>{t('home.noRecent')}</Text>
-          <Text style={[styles.emptyHint, { fontSize: 10.5 * s }]}>{t('home.recentHint')}</Text>
+          <Text style={[styles.emptyTitle, { fontSize: 14 * s }]}>{t('home.noRecent')}</Text>
+          <Text style={[styles.emptyHint, { fontSize: 12 * s }]}>{t('home.recentHint')}</Text>
         </View>
       )}
         </>
@@ -122,6 +122,7 @@ const styles = createThemedStyles(() => StyleSheet.create({
     textShadowRadius: 8,
   },
   link: { fontFamily: fonts.mono, color: colors.cyan, letterSpacing: 0.4 },
+  linkButton: { minHeight: 36, justifyContent: 'center' },
   chips: { flexDirection: 'row' },
   chip: {
     flex: 1,
@@ -144,5 +145,5 @@ const styles = createThemedStyles(() => StyleSheet.create({
     borderColor: withAlpha(colors.violetDeep, 0.3),
   },
   emptyTitle: { fontFamily: fonts.syne, color: colors.violet },
-  emptyHint: { fontFamily: fonts.syne, color: colors.violetDeep, marginTop: 2 },
+  emptyHint: { fontFamily: fonts.syne, color: colors.textSecondary, marginTop: 2 },
 }));

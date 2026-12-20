@@ -325,7 +325,7 @@ export function ModernHome({
       {hide('primaryTools') ? null : (
         <View style={styles.shortcutsHeader}>
           <Text style={styles.sectionLabel}>{t('home.shortcuts')}</Text>
-          <Pressable onPress={onCustomize} hitSlop={8}>
+          <Pressable onPress={onCustomize} hitSlop={10}>
             <Text style={styles.displayLink}>{t('home.customize')}</Text>
           </Pressable>
         </View>
@@ -370,10 +370,10 @@ export function ModernHome({
         <View style={styles.recentHeader}>
           <Text style={styles.sectionLabel}>{t('home.recent')}</Text>
           <View style={styles.recentLinks}>
-            <Pressable onPress={onCustomize} hitSlop={8}>
+            <Pressable onPress={onCustomize} hitSlop={10}>
               <Text style={styles.displayLink}>{t('home.customize')}</Text>
             </Pressable>
-            <Pressable onPress={onHistory} hitSlop={8}>
+            <Pressable onPress={onHistory} hitSlop={10}>
               <Text style={styles.displayLink}>{t('home.viewHistory')}</Text>
             </Pressable>
           </View>
@@ -429,7 +429,7 @@ const styles = createThemedStyles(() =>
       borderBottomWidth: 2,
       borderRadius: radius.md - 4,
     },
-    iconShell: { width: 36, height: 36, borderRadius: radius.sm, padding: 2 },
+    iconShell: { width: 44, height: 44, borderRadius: radius.sm, padding: 2 },
     iconFace: {
       flex: 1,
       alignItems: 'center',
@@ -442,7 +442,7 @@ const styles = createThemedStyles(() =>
     displayError: { borderColor: colors.danger, borderBottomColor: colors.danger },
     displayTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
     displayLabel: { ...type.sectionLabel, color: colors.cyan },
-    displayLink: { ...type.caption, color: colors.textSecondary },
+    displayLink: { ...type.caption, color: colors.textSecondary, paddingVertical: 6 },
     shortcutsHeader: {
       flexDirection: 'row',
       alignItems: 'center',
@@ -450,7 +450,7 @@ const styles = createThemedStyles(() =>
       marginTop: 2,
     },
     recentLinks: { flexDirection: 'row', alignItems: 'center', gap: 14 },
-    calcLink: { ...type.caption, fontSize: 13, color: colors.textSecondary },
+    calcLink: { ...type.caption, fontSize: 14, color: colors.textSecondary },
     displayExpression: { ...type.formula, color: colors.cyanSoft, marginTop: 6, minHeight: 22 },
     displayValue: {
       fontFamily: fonts.monoBold,
@@ -460,7 +460,7 @@ const styles = createThemedStyles(() =>
       textAlign: 'right',
     },
     controls: { flexDirection: 'row', justifyContent: 'flex-end', gap: 8 },
-    controlShell: { width: 50, height: 36, borderRadius: radius.sm, padding: 2 },
+    controlShell: { width: 54, height: 44, borderRadius: radius.sm, padding: 2 },
     controlFace: {
       flex: 1,
       alignItems: 'center',
@@ -522,11 +522,12 @@ const styles = createThemedStyles(() =>
       alignItems: 'center',
       justifyContent: 'space-between',
       gap: 10,
-      paddingVertical: 4,
+      minHeight: 44,
+      paddingVertical: 8,
       borderTopWidth: 1,
       borderTopColor: withAlpha(colors.border, 0.5),
     },
-    recentExpression: { ...type.formula, fontSize: 13, color: colors.textSecondary, flex: 1 },
+    recentExpression: { ...type.formula, fontSize: 14, color: colors.textSecondary, flex: 1 },
     recentValue: { fontFamily: fonts.monoMedium, fontSize: 15, color: colors.gold },
   }),
 );

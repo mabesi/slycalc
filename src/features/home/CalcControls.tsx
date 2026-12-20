@@ -11,8 +11,8 @@ interface CalcControlsProps {
 
 export function CalcControls({ onKey }: CalcControlsProps) {
   const s = useHomeScale();
-  const width = 42 * s;
-  const height = 34 * s;
+  const width = 44 * s;
+  const height = 38 * s;
 
   return (
     <View style={[styles.row, { top: 296 * s, gap: 12 * s }]}>
@@ -22,6 +22,7 @@ export function CalcControls({ onKey }: CalcControlsProps) {
           onPress={() => onKey(key)}
           accessibilityRole="button"
           accessibilityLabel={key === '⌫' ? 'Apagar' : key}
+          hitSlop={6}
           style={({ pressed }) => [
             styles.button,
             {
@@ -35,7 +36,7 @@ export function CalcControls({ onKey }: CalcControlsProps) {
           {key === '⌫' ? (
             <Icon name="backspace" size={18 * s} color={colors.text} strokeWidth={1.8} />
           ) : (
-            <Text style={[styles.label, { fontSize: 15 * s }]}>{key}</Text>
+            <Text style={[styles.label, { fontSize: 16 * s }]}>{key}</Text>
           )}
         </Pressable>
       ))}

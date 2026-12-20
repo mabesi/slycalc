@@ -126,6 +126,13 @@ function AccordionItem({ topic, open, onToggle, locale, t }: AccordionItemProps)
             </View>
           ) : null}
 
+          {topic.group === 'tools' ? (
+            <View style={styles.saveNote}>
+              <Text style={styles.saveLabel}>{t('help.saveLabel')}</Text>
+              <Text style={styles.body}>{t('help.saveTool')}</Text>
+            </View>
+          ) : null}
+
           {content.example ? (
             <View style={styles.example}>
               <Text style={styles.label}>{t('help.example')}</Text>
@@ -156,8 +163,8 @@ const styles = createThemedStyles(() => StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.bg, paddingHorizontal: spacing.lg },
   header: { height: 64, flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   back: {
-    width: 36,
-    height: 36,
+    width: 44,
+    height: 44,
     borderRadius: radius.sm,
     alignItems: 'center',
     justifyContent: 'center',
@@ -222,8 +229,8 @@ const styles = createThemedStyles(() => StyleSheet.create({
   stepRow: { flexDirection: 'row', gap: spacing.sm, marginBottom: spacing.sm },
   stepNumber: {
     ...type.formula,
-    fontSize: 13,
-    lineHeight: 21,
+    fontSize: 14,
+    lineHeight: 22,
     color: colors.pink,
     width: 18,
   },
@@ -242,7 +249,20 @@ const styles = createThemedStyles(() => StyleSheet.create({
   },
   label: {
     ...type.sectionLabel,
-    fontSize: 11,
+    fontSize: 12,
+    color: colors.cyan,
+    marginBottom: 4,
+  },
+  saveNote: {
+    marginTop: spacing.md,
+    padding: spacing.md,
+    borderLeftWidth: 2,
+    borderLeftColor: colors.cyan,
+    backgroundColor: withAlpha(colors.cyanShadow, 0.12),
+  },
+  saveLabel: {
+    ...type.sectionLabel,
+    fontSize: 12,
     color: colors.cyan,
     marginBottom: 4,
   },
@@ -256,8 +276,8 @@ const styles = createThemedStyles(() => StyleSheet.create({
   formulaLabel: { color: colors.pink },
   formulaText: {
     ...type.formula,
-    fontSize: 13.5,
-    lineHeight: 20,
+    fontSize: 15,
+    lineHeight: 21,
     color: colors.violetSoft,
   },
   tip: {
@@ -269,7 +289,7 @@ const styles = createThemedStyles(() => StyleSheet.create({
   },
   tipLabel: {
     ...type.sectionLabel,
-    fontSize: 11,
+    fontSize: 12,
     color: colors.pink,
     marginBottom: 4,
   },

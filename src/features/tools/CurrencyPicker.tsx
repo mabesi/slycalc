@@ -116,7 +116,7 @@ const styles = createThemedStyles(() => StyleSheet.create({
     textShadowRadius: 9,
     flex: 1,
   },
-  close: { paddingVertical: 6, paddingHorizontal: 4 },
+  close: { minHeight: 44, justifyContent: 'center', paddingVertical: 8, paddingHorizontal: 8 },
   closeLabel: { ...toolType.label, color: colors.pink },
   search: {
     ...toolType.label,
@@ -127,6 +127,7 @@ const styles = createThemedStyles(() => StyleSheet.create({
     backgroundColor: withAlpha(colors.violetDeepest, 0.45),
     borderRadius: radius.sm,
     paddingHorizontal: spacing.md,
+    minHeight: 44,
     paddingVertical: spacing.sm,
     marginBottom: spacing.sm,
   },
@@ -134,13 +135,14 @@ const styles = createThemedStyles(() => StyleSheet.create({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 12,
+    minHeight: 56,
+    paddingVertical: 14,
     borderBottomWidth: 1,
     borderBottomColor: withAlpha(colors.violetDeep, 0.2),
     gap: spacing.md,
   },
   rowBody: { flex: 1, minWidth: 0 },
   code: { ...toolType.label, color: colors.text },
-  name: { ...toolType.body, fontSize: 13, lineHeight: 18, color: colors.violet, marginTop: 2 },
+  name: { ...toolType.body, fontSize: 14, lineHeight: 19, color: colors.violet, marginTop: 2 },
   check: { color: colors.cyan, fontSize: 20 },
 }));

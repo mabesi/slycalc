@@ -354,7 +354,7 @@ const styles = createThemedStyles(() => StyleSheet.create({
     textShadowColor: glow(colors.cyanDeep, 0.85),
     textShadowRadius: 9,
   },
-  sheetClose: { paddingVertical: 6, paddingHorizontal: 4 },
+  sheetClose: { minHeight: 44, justifyContent: 'center', paddingVertical: 8, paddingHorizontal: 8 },
   sheetCloseLabel: {
     ...toolType.label,
     color: colors.pink,
@@ -384,8 +384,8 @@ const styles = createThemedStyles(() => StyleSheet.create({
   },
   tableMeta: {
     fontFamily: toolType.body.fontFamily,
-    fontSize: 13,
-    lineHeight: 18,
+    fontSize: 14,
+    lineHeight: 19,
     color: colors.violet,
     marginTop: 3,
   },

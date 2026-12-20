@@ -432,7 +432,7 @@ const styles = createThemedStyles(() => StyleSheet.create({
   firstSection: { marginTop: 0 },
   extrasHint: {
     ...toolType.body,
-    fontSize: 14,
+    fontSize: 15,
     lineHeight: 20,
     color: colors.violet,
     marginTop: spacing.sm,
@@ -450,8 +450,8 @@ const styles = createThemedStyles(() => StyleSheet.create({
     textShadowColor: glow(colors.cyanDeep, 0.7),
     textShadowRadius: 8,
   },
-  addPart: { paddingVertical: 4, paddingLeft: 8 },
-  addPartDisabled: { opacity: 0.35 },
+  addPart: { minHeight: 44, justifyContent: 'center', paddingVertical: 10, paddingLeft: 8, paddingRight: 4 },
+  addPartDisabled: { opacity: 0.5 },
   addPartLabel: {
     ...toolType.action,
     color: colors.cyanSoft,

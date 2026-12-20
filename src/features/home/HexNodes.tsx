@@ -32,10 +32,10 @@ export function HexNodes() {
           style={({ pressed }) => [
             styles.hit,
             {
-              left: (position.x - 24) * s,
-              top: (position.y - 22) * s,
-              width: 48 * s,
-              height: 44 * s,
+              left: (position.x - 28) * s,
+              top: (position.y - 26) * s,
+              width: 56 * s,
+              height: 52 * s,
               opacity: pressed ? 0.6 : 1,
             },
           ]}
@@ -51,10 +51,10 @@ export function HexNodes() {
           style={[
             styles.label,
             {
-              left: (position.x - 52) * s,
+              left: (position.x - 58) * s,
               top: position.labelTop * s,
-              width: 104 * s,
-              fontSize: 15 * s,
+              width: 116 * s,
+              fontSize: 16 * s,
             },
           ]}
         >

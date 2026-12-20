@@ -33,7 +33,7 @@ export function LanguageSheet({ visible, onClose }: LanguageSheetProps) {
 
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
-      <Pressable style={styles.backdrop} onPress={onClose} accessibilityLabel="Fechar" />
+      <Pressable style={styles.backdrop} onPress={onClose} accessibilityLabel={t('common.close')} />
       <View style={[styles.sheet, { paddingBottom: 18 + insets.bottom }]}>
         <Text style={styles.title}>{t('language.title')}</Text>
 
@@ -105,16 +105,16 @@ const styles = createThemedStyles(() => StyleSheet.create({
     marginBottom: 6,
   },
   row: {
-    height: 50,
+    height: 56,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
+    gap: 12,
     borderBottomWidth: 1,
     borderBottomColor: withAlpha(colors.steel, 0.09),
   },
   flag: { fontSize: 18, lineHeight: 22 },
-  rowLabel: { fontFamily: fonts.syne, fontSize: 12, color: colors.text, flex: 1 },
+  rowLabel: { fontFamily: fonts.syne, fontSize: 14, color: colors.text, flex: 1 },
   rowLabelActive: { color: colors.accentBright },
-  rowDetail: { fontFamily: fonts.mono, fontSize: 9.5, color: colors.textMuted },
-  check: { fontFamily: fonts.mono, fontSize: 13, color: colors.accent, width: 16, textAlign: 'right' },
+  rowDetail: { fontFamily: fonts.mono, fontSize: 11.5, color: colors.textMuted },
+  check: { fontFamily: fonts.mono, fontSize: 15, color: colors.accent, width: 18, textAlign: 'right' },
 }));
