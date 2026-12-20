@@ -960,6 +960,18 @@
   - Os dois comandos ficam visualmente distintos.
   - A reemissão `1.0.1` (versionCode `3`) inclui estes ajustes.
 
+## D72 — Botão Ver todas na mesma linha da última ferramenta (temas não Xen)
+
+- **Data:** 20/12/2026
+- **Contexto:** nos temas Modern, Ember e Orchid o botão **Todas as ferramentas** ocupava uma linha inteira abaixo dos atalhos, aumentando a altura da Home.
+- **Decisão:**
+  - Nesses temas o botão passou a se chamar **Ver todas** (`home.viewAll`: "Ver todas" / "View all" / "Ver todas", exibido em maiúsculas) e foi compactado.
+  - Ele ocupa a metade direita da linha da última ferramenta (5 atalhos largos = 2+2+1) e mantém o ícone de **Personalizar Home** ao lado; quando os atalhos estão ocultos, os dois ocupam a linha inteira.
+  - A Home Xen mantém **Todas as ferramentas**.
+- **Consequências:**
+  - A Home dos temas não Xen fica mais curta e alinhada.
+  - Alteração pronta no `main`; **sem novo release/versão** nesta rodada, conforme solicitado.
+
 ## Decisões técnicas tomadas por consequência (não entrevistadas)
 
 | ID | Decisão | Justificativa |

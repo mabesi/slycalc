@@ -30,6 +30,7 @@ const es: Record<TranslationKey, string> = {
   'home.quickHint': 'Escribe o toca para empezar',
   'home.openCalc': 'calculadora completa',
   'home.allTools': 'Todas las herramientas',
+  'home.viewAll': 'Ver todas',
   'home.recent': 'Últimos cálculos',
   'home.viewHistory': 'ver historial',
   'home.noRecent': 'Ningún cálculo todavía',

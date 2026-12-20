@@ -27,6 +27,7 @@ const pt = {
   'home.quickHint': 'Digite ou toque para começar',
   'home.openCalc': 'calculadora completa',
   'home.allTools': 'Todas as ferramentas',
+  'home.viewAll': 'Ver todas',
   'home.recent': 'Últimos cálculos',
   'home.viewHistory': 'ver histórico',
   'home.noRecent': 'Nenhum cálculo ainda',

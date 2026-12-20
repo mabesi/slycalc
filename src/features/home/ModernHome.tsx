@@ -328,46 +328,58 @@ export function ModernHome({
         </View>
       )}
 
-      {!hide('primaryTools') && wideTools.length > 0 ? (
+      {!hide('primaryTools') || !hide('allTools') ? (
         <View style={styles.grid}>
-          {wideTools.map((id) => (
-            <ToolTile
-              key={id}
-              id={id}
-              onPress={() => {
-                const tool = toolDef(id);
-                if (tool) onSelectTool(tool.route);
-              }}
-            />
-          ))}
+          {hide('primaryTools')
+            ? null
+            : wideTools.map((id) => (
+                <ToolTile
+                  key={id}
+                  id={id}
+                  onPress={() => {
+                    const tool = toolDef(id);
+                    if (tool) onSelectTool(tool.route);
+                  }}
+                />
+              ))}
+          {hide('allTools') ? null : (
+            <View
+              style={[
+                styles.allToolsCell,
+                (hide('primaryTools') || wideTools.length % 2 === 0) &&
+                  styles.allToolsCellFull,
+              ]}
+            >
+              <Chunky
+                onPress={onAllTools}
+                label={t('home.viewAll')}
+                tone="cyan"
+                style={styles.allToolsShell}
+                faceStyle={styles.allToolsFace}
+              >
+                <Icon name="grid" size={18} color={colors.cyan} strokeWidth={1.6} />
+                <Text
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
+                  minimumFontScale={0.8}
+                  style={styles.viewAllLabel}
+                >
+                  {t('home.viewAll')}
+                </Text>
+              </Chunky>
+              <Chunky
+                onPress={onCustomize}
+                label={t('home.customizeTitle')}
+                tone="violet"
+                style={styles.customizeShell}
+                faceStyle={styles.customizeFace}
+              >
+                <Icon name="sliders" size={19} color={colors.cyan} strokeWidth={1.6} />
+              </Chunky>
+            </View>
+          )}
         </View>
       ) : null}
-
-      {hide('allTools') ? null : (
-        <View style={styles.allToolsRow}>
-          <Chunky
-            onPress={onAllTools}
-            label={t('home.allTools')}
-            tone="cyan"
-            style={styles.allToolsShell}
-            faceStyle={styles.wideFace}
-          >
-            <Icon name="grid" size={20} color={colors.cyan} strokeWidth={1.6} />
-            <Text numberOfLines={2} style={styles.wideLabel}>
-              {t('home.allTools')}
-            </Text>
-          </Chunky>
-          <Chunky
-            onPress={onCustomize}
-            label={t('home.customize')}
-            tone="violet"
-            style={styles.customizeShell}
-            faceStyle={styles.customizeFace}
-          >
-            <Icon name="sliders" size={20} color={colors.cyan} strokeWidth={1.6} />
-          </Chunky>
-        </View>
-      )}
 
       {hide('recent') ? null : (
       <View style={styles.recentCard}>
@@ -489,9 +501,25 @@ const styles = createThemedStyles(() =>
     equalsLabel: { color: colors.accentBright },
     grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
     wideShell: { width: '48%', minHeight: 54, padding: 3 },
-    allToolsRow: { flexDirection: 'row', alignItems: 'stretch', gap: 8, marginTop: 6 },
+    allToolsCell: { width: '48%', flexDirection: 'row', alignItems: 'stretch', gap: 6 },
+    allToolsCellFull: { width: '100%' },
     allToolsShell: { flex: 1, minHeight: 54, padding: 3 },
-    customizeShell: { width: 54, minHeight: 54, padding: 3 },
+    allToolsFace: {
+      flex: 1,
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 6,
+      paddingHorizontal: 8,
+    },
+    viewAllLabel: {
+      ...type.caption,
+      fontSize: 13,
+      letterSpacing: 0.4,
+      textTransform: 'uppercase',
+      color: colors.text,
+      flexShrink: 1,
+    },
+    customizeShell: { width: 44, minHeight: 54, padding: 3 },
     customizeFace: {
       flex: 1,
       alignItems: 'center',
