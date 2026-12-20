@@ -932,7 +932,7 @@
 - **Consequências:**
   - Reordenar em Personalizar atualiza imediatamente os botões da Home e o catálogo, e persiste ao reabrir.
   - Não há mais estrela de favorito no catálogo nem lista de favoritos em Personalizar.
-  - Versão `1.0.2` (versionCode `4`).
+  - Reemissão da versão `1.0.1` (versionCode `3`), substituindo os artefatos anteriores.
 
 ## Decisões técnicas tomadas por consequência (não entrevistadas)
 

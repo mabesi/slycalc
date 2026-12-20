@@ -37,7 +37,7 @@ Saídas em `android/app/build/outputs/`.
 | Mudança incompatível | `npm run version:major` | `1.0.0` → `2.0.0` |
 | Mesma versão, novo build | `npm run version:code` | mantém a versão e soma 1 no `versionCode` |
 
-O script `scripts/bump-version.mjs` atualiza `app.json` (`expo.version` e `expo.android.versionCode`), `package.json` e `package-lock.json`. O build de release sincroniza `versionName`/`versionCode` no `android/app/build.gradle`. A versão atual é `1.0.2` (versionCode `4`).
+O script `scripts/bump-version.mjs` atualiza `app.json` (`expo.version` e `expo.android.versionCode`), `package.json` e `package-lock.json`. O build de release sincroniza `versionName`/`versionCode` no `android/app/build.gradle`. A versão atual é `1.0.1` (versionCode `3`).
 
 ---
 
@@ -135,5 +135,5 @@ Sem isso, o build usa as unidades de teste, o script avisa e o `app.config.ts` r
 - Certificado: `CN=Slycalc, OU=Mobile, O=Mabesi, L=Sao Paulo, ST=SP, C=BR`.
 - SHA-256 do certificado: `17:37:95:F2:15:DD:5D:A7:41:80:E4:DD:C4:5D:19:63:18:45:47:E3:55:EC:6A:EA:E8:70:C4:27:10:D1:06:FF`.
 - Build de produção em 16/12/2026: `APP_VARIANT=production`, App ID `ca-app-pub-5835658762461800~9606452615` no manifesto e bloco `ca-app-pub-5835658762461800/6894685488` no bundle.
-- Cópia fora do repositório: `../slycalc-release/slycalc-1.0.2-vc4.aab`.
+- Cópia fora do repositório: `../slycalc-release/slycalc-1.0.1-vc3.aab`.
 - **16/12/2026 — correção R8:** o primeiro APK de release fechava ao abrir (WorkManager/`WorkDatabase_Impl` sem construtor após R8). Regra `-keep` adicionada em D60; APK e AAB regenerados; o APK foi instalado no aparelho físico (processo sobe sem crash) e aberto no emulador `Pixel_API_35` (Home e Apoiar funcionando).

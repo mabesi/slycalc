@@ -1,6 +1,6 @@
 {
   "name": "slycalc",
-  "version": "1.0.2",
+  "version": "1.0.1",
   "license": "MIT",
   "main": "expo-router/entry",
   "dependencies": {
